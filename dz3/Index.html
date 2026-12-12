@@ -34,19 +34,25 @@
       <div class="panel form-panel"><div class="panel-title"><div><h2>Сравнение редакций</h2><p>В демоданных заложены изменения лимита вывода и срока KYC.</p></div><button class="btn text-btn editor-only" id="restore-example" type="button">Восстановить пример</button></div><div class="form-grid"><div class="field"><label for="old-policy">Старая редакция</label><textarea id="old-policy" spellcheck="false" rows="7"></textarea></div><div class="field"><label for="new-policy">Новая редакция</label><textarea id="new-policy" spellcheck="false" rows="7"></textarea></div></div><div class="form-foot"><div class="field"><label for="data-type">Источник данных</label><select id="data-type"><option value="demo">Учебные, вымышленные</option><option value="deidentified">Реальные, обезличенные</option></select></div><div class="form-actions"><span id="doc-count" class="inline-note"></span><button id="analyze" type="button" class="btn primary editor-only">Проверить и сохранить результат</button></div></div></div>
       <div id="results-empty" class="empty-results"><div class="empty-icon">⌁</div><h2>Результаты анализа появятся здесь</h2><p>Запустите проверку. Система не редактирует документы автоматически.</p></div>
       <section class="panel" id="dz3" style="margin:20px 0">
-<div class="panel-title"><div><h2>Очередь исправлений · ДЗ №3</h2><p>Учебные находки → проверка полей → строка в Google Sheets. Внешне сохраняются только два вымышленных примера.</p></div></div>
+<div class="panel-title"><div><h2>Очередь исправлений · ДЗ №3</h2><p>Представьте, что в базе знаний остался старый ответ. Ваша задача: отправить заявку тому, кто обновляет инструкции. Данные вымышленные; клиенту ничего не отправляется.</p></div></div>
 <div class="field"><label for="dz-code">Код прогона</label><select id="dz-code">
 <option value="QA">QA · техническая демонстрация</option>
 <option>P1</option><option>P2</option><option>P3</option><option>P4</option><option>P5</option>
 </select></div>
 <div class="button-row"><button class="btn secondary" id="dz-first" type="button">Начать первый сценарий</button>
 <button class="btn secondary" id="dz-second" type="button">Начать второй сценарий</button></div>
-<p id="dz-case" class="evidence" style="white-space:pre-line" hidden></p>
+<div id="dz-example" class="panel" hidden>
+<p id="dz-case"></p>
+<dl aria-label="Данные для заявки">
+<dt>Документ (название инструкции)</dt><dd><strong id="dz-example-doc"></strong></dd>
+<dt>Было (старое значение)</dt><dd><strong id="dz-example-old"></strong></dd>
+<dt>Стало (новое значение)</dt><dd><strong id="dz-example-new"></strong></dd>
+</dl></div>
 <div id="dz-entry" hidden>
 <div class="field"><label for="dz-doc">Документ</label><input id="dz-doc" maxlength="150" autocomplete="off"></div>
 <div class="field"><label for="dz-old">Было</label><input id="dz-old" maxlength="150" autocomplete="off"></div>
 <div class="field"><label for="dz-new">Стало</label><input id="dz-new" maxlength="150" autocomplete="off"></div>
-<div class="button-row"><button class="btn primary" id="dz-save" type="button">Передать в очередь</button>
+<div class="button-row"><button class="btn primary" id="dz-save" type="button">Отправить заявку на исправление</button>
 <button class="btn secondary" id="dz-fail" type="button">Показать учебный сбой</button></div>
 </div>
 <p id="dz-status" role="status" aria-live="polite"></p></section>
@@ -124,9 +130,10 @@ function showTrial(step){
   if(pendingTrial||role!=='editor')return;
   const code=el('dz-code').value,m=trialOrders[code][step],c=m[0],mode=m.slice(1),vals=trialCases[c];
   activeTrial={code,c,mode,step,started:performance.now(),finished:false,errors:0};
-  el('dz-case').hidden=false;
-  el('dz-case').textContent=(mode==='manual'?'А: перенесите данные в поля вручную.':'Б: проверьте заполненные поля и отправьте.')+'\nПодтверждённая учебная находка: '+vals[0]+'\nБыло: '+vals[1]+'\nСтало: '+vals[2];
-  trialInputs.forEach((e,i)=>{e.value=mode==='manual'?'':vals[i];e.readOnly=mode!=='manual';});
+  el('dz-example').hidden=false;
+  el('dz-case').textContent=mode==='manual'?'Заполните три поля вручную. Вводите только выделенные значения, без подписей «Документ», «Было» и «Стало».':'Заявка уже заполнена. Проверьте три значения и отправьте её на исправление.';
+  ['dz-example-doc','dz-example-old','dz-example-new'].forEach((id,i)=>el(id).textContent=vals[i]);
+  trialInputs.forEach((e,i)=>{e.value=mode==='manual'?'':vals[i];e.readOnly=mode!=='manual';e.removeAttribute('aria-invalid');});
   el('dz-entry').hidden=false;el('dz-fail').hidden=code!=='QA';
   el('dz-status').textContent='';
   if(mode==='manual')trialInputs[0].focus();else el('dz-save').focus();
@@ -136,15 +143,25 @@ function submitTrial(fail){
   if(pendingTrial||role!=='editor'||!activeTrial)return;
   if(typeof google==='undefined'||!google.script?.run){el('dz-status').textContent='Очередь доступна только в развёрнутой версии Apps Script.';return;}
   const t=activeTrial;
+  trialInputs.forEach(e=>e.removeAttribute('aria-invalid'));
   pendingTrial=true;trialButtons(true);
   el('dz-status').textContent='Проверяю и передаю в Google Sheets…';
   const settle=()=>{pendingTrial=false;trialButtons(false);};
   const onFailure=msg=>{settle();t.errors++;el('dz-status').textContent=msg;};
   const request={code:t.code,c:t.c,mode:t.mode,fail,fields:t.mode==='manual'?trialInputs.map(e=>e.value):[]};
   google.script.run.withSuccessHandler(result=>{
-    if(!result?.ok){onFailure(result?.error||'Запись не подтверждена. Повторите тот же запрос.');return;}
+    if(!result?.ok){
+      const invalid=Array.isArray(result?.invalidFields)?result.invalidFields.filter(i=>Number.isInteger(i)&&i>=0&&i<3):[];
+      if(invalid.length){
+        const names=['Документ','Было','Стало'];
+        onFailure('Карточка ещё не отправлена. Проверьте: '+invalid.map(i=>'«'+names[i]+'»').join(', ')+'. Введите только выделенное значение, без подписи поля.');
+        invalid.forEach(i=>trialInputs[i].setAttribute('aria-invalid','true'));
+        trialInputs[invalid[0]].focus();
+      } else onFailure(result?.error||'Запись не подтверждена. Повторите тот же запрос.');
+      return;
+    }
     settle();
-    let msg=result.key+' · строка '+result.row+' · '+(result.outcome==='reused'?'Уже была, дубль не создан.':'Создана.');
+    let msg=result.key+' · строка '+result.row+' · '+(result.outcome==='reused'?'Заявка уже в списке на исправление. Дубль не создан.':'Создана. Заявка добавлена в список на исправление инструкции.');
     if(result.outcome==='created'&&!t.finished){t.finished=true;msg+=' Время: '+((performance.now()-t.started)/1000).toFixed(1)+' с. Ошибок до записи: '+t.errors+'.';}
     if(result.outcome==='reused'&&t.code!=='QA'&&!t.finished)msg+=' Время не измерено: этот код уже использован.';
     el('dz-status').textContent=msg;
@@ -153,7 +170,7 @@ function submitTrial(fail){
 ['dz-first','dz-second'].forEach((id,i)=>el(id).addEventListener('click',()=>showTrial(i)));
 el('dz-save').addEventListener('click',()=>submitTrial(false));
 el('dz-fail').addEventListener('click',()=>submitTrial(true));
-el('dz-code').addEventListener('change',()=>{activeTrial=null;el('dz-case').hidden=true;el('dz-entry').hidden=true;el('dz-status').textContent='';});
+el('dz-code').addEventListener('change',()=>{activeTrial=null;el('dz-example').hidden=true;el('dz-entry').hidden=true;el('dz-status').textContent='';});
 el('findings').addEventListener('click',e=>{
   const b=e.target.closest('[data-dz-case]');
   if(!b||pendingTrial||role!=='editor')return;
