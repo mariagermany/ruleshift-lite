@@ -32,3 +32,8 @@ assert.equal(queue.length,4);
 assert.equal(log.length,6);
 console.log('PASS: JS parses; server mock: input checks, all ten assignments, failure without write, successful retry and duplicate check, manual input normalization, both study modes, logged outcomes.');
 
+
+const badLabels=c.saveQueue({code:'P1',c:'L',mode:'manual',fail:false,fields:['Подсказка: FAQ: лимиты вывода','500 USD','Стало: 300 USD']});
+assert.equal(badLabels.ok,false);
+assert.deepEqual(Array.from(badLabels.invalidFields),[0,2]);
+console.log('PASS: names fields with copied labels; does not create a row');
