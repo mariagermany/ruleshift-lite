@@ -31,7 +31,7 @@ function saveQueue(r){
   const fields=CASES[r.c], key=['DZ3',r.code,r.c,r.mode].join('-');
   if(r.mode==='manual'&&(!Array.isArray(r.fields)||r.fields.length!==3||
     r.fields.some((v,i)=>typeof v!=='string'||v.length>150||
-      v.trim().replace(/\\s+/g,' ').toLowerCase()!==fields[i].toLowerCase())))
+      v.trim().replace(/\s+/g,' ').toLowerCase()!==fields[i].toLowerCase())))
     return {ok:false,key,error:'Сверьте название документа, старое и новое значение. Строка не создана.'};
   const lock=LockService.getScriptLock();
   if(!lock.tryLock(5000)) return {ok:false,key,error:'Очередь занята. Повторите тот же запрос.'};
