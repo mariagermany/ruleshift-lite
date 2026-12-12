@@ -29,10 +29,14 @@ function saveQueue(r){
     typeof r.fail!=='boolean'||!isAssigned_(r.code,r.c,r.mode)||(r.fail&&r.code!=='QA'))
     return {ok:false,error:'Неизвестный сценарий. Проверьте код и порядок заданий.'};
   const fields=CASES[r.c], key=['DZ3',r.code,r.c,r.mode].join('-');
-  if(r.mode==='manual'&&(!Array.isArray(r.fields)||r.fields.length!==3||
-    r.fields.some((v,i)=>typeof v!=='string'||v.length>150||
-      v.trim().replace(/\s+/g,' ').toLowerCase()!==fields[i].toLowerCase())))
-    return {ok:false,key,error:'Сверьте название документа, старое и новое значение. Строка не создана.'};
+  if(r.mode==='manual'){
+    const submitted=Array.isArray(r.fields)?r.fields:[];
+    const normalize=v=>String(v).trim().replace(/\s+/g,' ').toLowerCase();
+    const invalidFields=fields.map((expected,i)=>i).filter(i=>
+      typeof submitted[i]!=='string'||submitted[i].length>150||normalize(submitted[i])!==normalize(fields[i]));
+    if(invalidFields.length||submitted.length!==3)
+      return {ok:false,key,invalidFields,error:'Карточка ещё не отправлена.'};
+  }
   const lock=LockService.getScriptLock();
   if(!lock.tryLock(5000)) return {ok:false,key,error:'Очередь занята. Повторите тот же запрос.'};
   let journal;
