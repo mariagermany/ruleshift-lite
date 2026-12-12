@@ -15,20 +15,26 @@ function setup_(){
   });
   PropertiesService.getScriptProperties().setProperty('DZ3_SHEET_ID',s.getId());
 }
-function doGet(){return HtmlService.createHtmlOutputFromFile('Index').setTitle('RuleShift Lite | ДЗ №3');}
+function doGet(e){
+  const link=e&&e.parameter?e.parameter.p:'';
+  const page=HtmlService.createTemplateFromFile('Index');
+  page.participant=/^(P[1-5]|T1)$/.test(link)?link:'';
+  return page.evaluate().setTitle('RuleShift Lite | ДЗ №3');
+}
 function isAssigned_(code,c,mode){
   if(code==='QA') return mode==='auto';
+  if(code==='T1') return (c==='L'&&mode==='manual')||(c==='K'&&mode==='auto');
   const n=Number(code.slice(1));
   // (mode order, case order): AB/LK, BA/LK, AB/KL, BA/KL, AB/LK.
   const manualFirst=[1,3,5].includes(n), limitFirst=[1,2,5].includes(n);
   return (mode==='manual')===(manualFirst===(limitFirst===(c==='L')));
 }
 function saveQueue(r){
-  if(!r||typeof r.code!=='string'||! /^(QA|P[1-5])$/.test(r.code)||
+  if(!r||typeof r.code!=='string'||! /^(QA|P[1-5]|T1)$/.test(r.code)||
     !['L','K'].includes(r.c)||!['auto','manual'].includes(r.mode)||
     typeof r.fail!=='boolean'||!isAssigned_(r.code,r.c,r.mode)||(r.fail&&r.code!=='QA'))
     return {ok:false,error:'Неизвестный сценарий. Проверьте код и порядок заданий.'};
-  const fields=CASES[r.c], key=['DZ3',r.code,r.c,r.mode].join('-');
+  const fields=CASES[r.c], key=[r.code==='QA'?'DZ3':'DZ3V2',r.code,r.c,r.mode].join('-');
   if(r.mode==='manual'){
     const submitted=Array.isArray(r.fields)?r.fields:[];
     const normalize=v=>String(v).trim().replace(/\s+/g,' ').toLowerCase();
