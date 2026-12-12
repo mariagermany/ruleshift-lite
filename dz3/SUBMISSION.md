@@ -20,4 +20,4 @@
 
 **Затраты и вклад.** 0 ₽ дополнительных расходов: Apps Script и Google Sheets, без платных сервисов или внешней модели. Мария сформулировала рабочий сценарий и организовала тесты. Участники дали реальные результаты и отзывы. ИИ помог с реализацией, техническими проверками, вымышленными примерами и оформлением отчёта; не заменял участников и не генерировал замеры.
 
-[Рабочее демо](https://script.google.com/macros/s/AKfycbzf3zKCUqGwoFXRm96HdoKngSdMbch8Rvm1RirVuroG68BA7g6CU_ZmliLTF1yFS4NX/exec) (если Google не открывает, используйте приватное окно без входа) · [Протокол](PROTOCOL.md) · [Таблица и отзывы](RESULTS.md) · [Журнал технического прогона и шаги для проверки](QA-LIVE.md).
+[Рабочее демо](https://script.google.com/macros/s/AKfycbzf3zKCUqGwoFXRm96HdoKngSdMbch8Rvm1RirVuroG68BA7g6CU_ZmliLTF1yFS4NX/exec) (если Google не открывает, используйте приватное окно без входа) · [Протокол](PROTOCOL.md) · [Таблица и отзывы](RESULTS.md) · [Скриншоты, журнал и шаги проверки](QA-LIVE.md#скриншоты-из-google-sheets).
