@@ -123,14 +123,15 @@ function analyzeDocuments(before,after,docs){
      let best=null;
      for(const snippet of snippets){
        const common=overlap(change.terms,snippet.terms).length;
-       if(common<2)continue;
        const old=snippet.values.find(v=>oldKeys.has(v.key));
+       const exactOld=old&&normalize(snippet.text)===normalize(change.old);
+       if(common<2&&!exactOld)continue;
        const kind=old?'old_value':'related';
        if(!best||kind==='old_value'&&best.kind!=='old_value'||kind===best.kind&&common>best.common)best={snippet,kind,old,common};
      }
      if(!best)continue;
      const reason=best.old
-       ? 'В этом фрагменте есть старое значение «'+best.old.label+'» и совпадающие слова по теме. Проверьте контекст перед решением.'
+       ? 'В этом фрагменте есть старое значение «'+best.old.label+'» в формулировке по теме. Проверьте контекст перед решением.'
        : 'Фрагмент связан с изменением по словам. Прямого совпадения со старым значением нет.';
      out.push({id:uid(),changeId:change.id,docId:doc.id,docTitle:doc.title,origin:doc.origin,kind:best.kind,quote:best.snippet.text,reason,newRule:change.updated,oldRule:change.old,status:'pending'});
    }
