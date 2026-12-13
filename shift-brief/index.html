@@ -88,6 +88,24 @@ textarea{border-color:#bdcbc1;scroll-margin-top:16px}
 }
 
 </style>
+<style>
+.passport{margin-top:15px;border:1px solid var(--desk-stroke,#d6ded8);border-radius:10px;background:#fff}
+.passport summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:46px;padding:9px 12px;cursor:pointer;font-size:.94rem;font-weight:700}
+.passport summary::-webkit-details-marker{display:none}
+.passport summary>span:first-child::before{content:"▸";margin-right:8px}
+.passport[open] summary>span:first-child::before{content:"▾"}
+.passport-status{font-size:.84rem;white-space:normal;text-align:right;font-weight:600}
+.passport-status.not-ready{color:#794406}.passport-status.ready{color:#195a44}
+.passport-preview{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 15px;margin:0;padding:0 12px 11px}
+.passport-preview div{min-width:0}.passport-preview dt{font-size:.84rem;color:#526158}.passport-preview dd{margin:0;font-size:.92rem;overflow-wrap:anywhere}
+.passport-form{border-top:1px solid #e1e7e1;padding:10px 12px 14px}
+.passport-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
+.passport-form .field{min-width:0;margin:0}.passport-form label{font-size:.88rem}
+.passport-form input,.passport-form textarea{font-size:1rem;min-height:44px;min-width:0}
+.passport-date{display:grid;grid-template-columns:minmax(0,1fr) minmax(100px,.58fr);gap:8px}
+.passport-form .button-row{margin-top:12px}.passport-form textarea{resize:vertical}
+@media(max-width:620px){.passport-grid,.passport-preview{grid-template-columns:1fr}.passport-date{grid-template-columns:1fr}.passport summary{align-items:flex-start}}
+</style>
 </head>
 <body>
 <div class="layout">
@@ -110,7 +128,7 @@ textarea{border-color:#bdcbc1;scroll-margin-top:16px}
       <div class="steps"><div><b>1</b><span>Сравнить редакции</span></div><i></i><div><b>2</b><span>Проверить цитаты</span></div><i></i><div><b>3</b><span>Подготовить сообщение</span></div></div>
       <div class="panel form-panel"><div class="panel-title"><div><h2>Сравнение редакций</h2><p>В примере изменилось время отмены заказа. Обе редакции уже заполнены.</p></div><button class="btn text-btn editor-only" id="restore-example" type="button">Восстановить пример</button></div><div class="form-grid"><div class="field"><label for="old-policy">Старая редакция</label><textarea id="old-policy" spellcheck="false" rows="7"></textarea></div><div class="field"><label for="new-policy">Новая редакция</label><textarea id="new-policy" spellcheck="false" rows="7"></textarea></div></div><div class="form-foot"><div class="field"><label for="data-type">Источник данных</label><select id="data-type"><option value="demo">Учебные, вымышленные</option><option value="deidentified">Реальные, обезличенные</option></select></div><div class="form-actions"><span id="doc-count" class="inline-note"></span><button id="analyze" type="button" class="btn primary editor-only">Найти затронутые инструкции</button></div></div></div>
       <div id="results-empty" class="empty-results"><div class="empty-icon">⌁</div><h2>Результаты анализа появятся здесь</h2><p>Запустите проверку. Система не редактирует документы автоматически.</p></div>
-      <section id="results" hidden><div class="result-top"><div><div class="eyebrow">02 / Результат последней проверки</div><h2>Что изменилось и где это важно</h2><p id="result-meta"></p></div></div><section id="shift-overview" aria-label="Изменения в регламенте"></section><dialog id="shift-draft" class="panel draft-sheet" aria-labelledby="shift-title" hidden><div id="draft-context" class="step-label"></div><h2 id="shift-title" tabindex="-1">Черновик для чата смены</h2><p class="detail">В предупреждение попадут только материалы, которые вы отметили как устаревшие для этого изменения. Проверьте и при необходимости поправьте текст.</p><label for="shift-text">Сообщение команде</label><textarea id="shift-text" rows="8"></textarea><div class="button-row"><button type="button" class="btn primary" id="shift-copy">Скопировать текст</button><button type="button" class="btn secondary" id="shift-close">Закрыть черновик</button></div><p class="detail">Ничего не отправляется автоматически. Заявка редактору базы знаний здесь не создаётся.</p><p id="shift-status" role="status"></p></dialog><details class="run-summary"><summary>Сводка последней проверки</summary><section class="panel" aria-label="Итоги проверки"><div class="panel-title"><h2>Итоги проверки</h2><button id="download-report" type="button" class="btn secondary">Выгрузить CSV</button></div><div id="summary-cards" class="kpi-grid compact"></div></section></details><p class="method-note">Подсветка строится по тексту и числовым значениям. Это детерминированные правила, не LLM-вывод и не доказательство юридического противоречия. Решение принимает сотрудник.</p></section>
+      <section id="results" hidden><div class="result-top"><div><div class="eyebrow">02 / Результат последней проверки</div><h2>Что изменилось и где это важно</h2><p id="result-meta"></p></div></div><section id="shift-overview" aria-label="Изменения в регламенте"></section><dialog id="shift-draft" class="panel draft-sheet" aria-labelledby="shift-title" hidden><div id="draft-context" class="step-label"></div><h2 id="shift-title" tabindex="-1">Черновик для чата смены</h2><p class="detail" id="draft-guidance"></p><label for="shift-text">Сообщение команде</label><textarea id="shift-text" rows="8"></textarea><div class="button-row"><button type="button" class="btn primary" id="shift-copy">Скопировать текст</button><button type="button" class="btn secondary" id="shift-close">Закрыть черновик</button></div><p class="detail">Ничего не отправляется автоматически. Заявка редактору базы знаний здесь не создаётся.</p><p id="shift-status" role="status"></p></dialog><details class="run-summary"><summary>Сводка последней проверки</summary><section class="panel" aria-label="Итоги проверки"><div class="panel-title"><h2>Итоги проверки</h2><button id="download-report" type="button" class="btn secondary">Выгрузить CSV</button></div><div id="summary-cards" class="kpi-grid compact"></div></section></details><p class="method-note">Подсветка строится по тексту и числовым значениям. Это детерминированные правила, не LLM-вывод и не доказательство юридического противоречия. Решение принимает сотрудник.</p></section>
     </section>
     <section id="view-documents" class="view" hidden><div class="heading"><div><div class="eyebrow">02 / Данные</div><h1>База инструкций</h1><p>Здесь хранятся документы, по которым выполняется проверка.</p></div><span class="pill">Хранение в браузере</span></div><div class="panel"><div class="panel-title"><div><h2>Добавить инструкцию</h2><p>Сохранение проверяется повторным открытием страницы.</p></div></div><div class="field"><label for="doc-title">Название</label><input id="doc-title" placeholder="Например, FAQ по лимитам" maxlength="120"></div><div class="field"><label for="doc-body">Текст инструкции</label><textarea id="doc-body" rows="3" placeholder="Введите текст инструкции"></textarea></div><div class="form-foot"><div class="field"><label for="doc-origin">Тип записи</label><select id="doc-origin"><option value="demo">Учебная (вымышленная)</option><option value="deidentified">Обезличенная фактическая</option></select></div><button class="btn primary editor-only" id="add-document">Добавить и сохранить</button></div></div><div class="section-title"><h2>Документы <span id="documents-num"></span></h2><button class="btn secondary editor-only" id="restore-docs">Вернуть учебный набор</button></div><div id="documents-list" class="doc-list"></div></section>
     <section id="view-metrics" class="view" hidden><div class="heading"><div><div class="eyebrow">03 / Аналитика</div><h1>Метрики и события</h1><p>Метрики вычисляются из сохранённых запусков и решений пользователя, без придуманных значений.</p></div><span class="pill">Обновляются после действий</span></div><div id="metric-cards" class="kpi-grid"></div><div class="panel"><h2>Определения метрик</h2><div class="table-wrap"><table><thead><tr><th>Метрика</th><th>Как считаем</th><th>Источник</th></tr></thead><tbody><tr><td>Запуски анализа</td><td>Количество сохранённых запусков</td><td>runs[].id</td></tr><tr><td>Найденные старые значения</td><td>Число находок типа old_value в последнем запуске</td><td>runs[last].findings[]</td></tr><tr><td>Тематические совпадения</td><td>Число находок типа related в последнем запуске</td><td>runs[last].findings[]</td></tr><tr><td>Проверено сотрудником</td><td>Количество находок последнего запуска с решением «Устарело», «Связано, но менять не нужно» или «Отклонить»</td><td>runs[last].findings[].status</td></tr><tr><td>Охват проверки</td><td>Число просканированных документов / число документов на момент запуска × 100%</td><td>runs[last].scanned и .totalDocs</td></tr></tbody></table></div><div class="verify-row"><button class="btn secondary" id="verify-metrics">Сверить с записями</button><span id="audit-result"></span></div></div><div class="panel"><div class="panel-title"><div><h2>Журнал событий</h2><p>События записываются при успешном изменении данных.</p></div><button class="btn secondary" id="export-json">Экспорт данных JSON</button></div><div class="table-wrap"><table><thead><tr><th>Дата</th><th>Событие</th><th>Объект</th></tr></thead><tbody id="event-rows"></tbody></table></div></div></section>
@@ -137,6 +155,12 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const date=s=>{try{return new Date(s).toLocaleString('ru-RU')}catch{return s}};
 const seed=()=>({version:1,documents:demoDocs.map((d,i)=>({id:'demo_doc_'+(i+1),title:d.title,body:d.body,origin:'demo',createdAt:'2026-12-06T00:00:00.000Z'})),runs:[],events:[]});
 const REVIEW_STATES=['pending','confirmed','dismissed','outdated','related_reviewed'];
+const PASSPORT_LIMITS={effective:16,zone:12,scope:220,transition:360,source:320};
+const PASSPORT_DEMO={
+ effective:'2026-12-14T09:00',zone:'UTC+08:00',scope:'Оплаченные интернет-заказы.',
+ transition:'Оплата до 14.12.2026 09:00 UTC+08:00: действует прежний срок 60 минут.',
+ source:'Учебный регламент отмены интернет-заказов, редакция 2.'
+};
 let store;let role='editor';let failMode=false;let view='analysis';
 try{const raw=localStorage.getItem(KEY);const obj=raw?JSON.parse(raw):seed();validateBackup(obj);store=obj;if(!raw)localStorage.setItem(KEY,JSON.stringify(store));}catch(e){store=seed();console.error('Storage unavailable',e);}
 const notice=(msg,type='success')=>{const node=el('notice');node.textContent=msg;node.className='notice '+(type==='error'?'error':type==='warning'?'warning':'');node.hidden=false;};
@@ -250,7 +274,7 @@ function validateBackup(obj){
    if(!run||!nonempty(run.id)||!validDate(run.at)||!origin(run.origin)||!nonempty(run.oldPolicy)||!nonempty(run.newPolicy)||
      ![run.scanned,run.totalDocs].every(n=>Number.isSafeInteger(n)&&n>=0)||run.scanned>run.totalDocs||
      !Array.isArray(run.changes)||!Array.isArray(run.findings))throw Error('Ошибочный запуск анализа.');
-   if(!run.changes.every(c=>c&&isText(c.old)&&isText(c.updated)&&(c.id===undefined||nonempty(c.id))))throw Error('Ошибочное изменение регламента.');
+   if(!run.changes.every(c=>c&&isText(c.old)&&isText(c.updated)&&(c.id===undefined||nonempty(c.id))&&(c.passport===undefined||validPassportShape(c.passport))))throw Error('Ошибочное изменение регламента.');
    const changesWithIds=run.changes.filter(c=>c.id!==undefined);
    if(!unique(changesWithIds))throw Error('Повторяющиеся идентификаторы изменений.');
    const changeById=new Map(changesWithIds.map(c=>[c.id,c]));
@@ -277,6 +301,74 @@ async function importJSON(file){
    persist(obj);renderAll();notice('Данные импортированы.');
  }catch(e){notice('Ошибка импорта: '+e.message,'error');}
 }
+function validPassportShape(p){
+ return !!p&&typeof p==='object'&&!Array.isArray(p)&&Object.entries(PASSPORT_LIMITS).every(([key,max])=>typeof p[key]==='string'&&p[key].length<=max);
+}
+const hasFact=s=>!!s?.trim()&&!/^(неизвестно|уточнить|не указано|не указаны|неясно|не знаю|tbd|[-—?]+)[.!]?\s*$/iu.test(s.trim());
+function validEffective(s){
+ if(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(s||''))return false;
+ const d=new Date(s+':00Z');
+ return Number.isFinite(d.getTime())&&d.toISOString().slice(0,16)===s;
+}
+function validZone(s){
+ const m=/^UTC([+-])(\d{2}):([0-5]\d)$/.exec(s||'');
+ return !!m&&Number(m[2])<=(m[1]==='-'?12:14)&&(Number(m[2])!==(m[1]==='-'?12:14)||m[3]==='00');
+}
+function passportMissing(p={}){
+ const missing=[];
+ if(!validEffective(p.effective)||!validZone(p.zone))missing.push('дату, время и часовой пояс');
+ if(!hasFact(p.scope))missing.push('к каким обращениям относится');
+ if(!hasFact(p.transition))missing.push('переходный порядок и исключения');
+ if(!hasFact(p.source))missing.push('источник');
+ return missing;
+}
+function passportTime(p){
+ if(!validEffective(p.effective)||!validZone(p.zone))return 'Уточнить';
+ const [day,time]=p.effective.split('T');
+ return day.split('-').reverse().join('.')+' '+time+' '+p.zone;
+}
+function canUseDemo(run,change){
+ return run.origin==='demo'&&change.old===EXAMPLE_OLD.split('\n')[0]&&change.updated===EXAMPLE_NEW.split('\n')[0];
+}
+function passportHTML(run,c,index){
+ const p=c.passport||{},missing=passportMissing(p),edit=role==='editor';
+ const status=missing.length?'Нужно уточнить':'Условия указаны';
+ const v=key=>esc(p[key]||'');
+ const stamped=validEffective(p.effective)&&validZone(p.zone)?passportTime(p):'Уточнить';
+ const preview=p.effective||p.zone||p.scope||p.transition||p.source
+   ? '<dl class="passport-preview"><div><dt>Когда действует</dt><dd>'+esc(stamped)+'</dd></div><div><dt>Для кого</dt><dd>'+esc(p.scope||'Уточнить')+'</dd></div><div><dt>Переход и исключения</dt><dd>'+esc(p.transition||'Уточнить')+'</dd></div><div><dt>Источник</dt><dd>'+esc(p.source||'Уточнить')+'</dd></div></dl>':'';
+ const form=!edit?'':('<form class="passport-form" data-passport="'+index+'"><p class="detail">Перенесите условия из источника. Оставьте непонятное поле пустым: приложение его не додумает.</p><div class="passport-grid">'+
+ '<div class="field"><label for="effective-'+index+'">Когда действует</label><div class="passport-date"><input id="effective-'+index+'" type="datetime-local" name="effective" aria-label="Дата и время начала действия" value="'+v('effective')+'"><input type="text" name="zone" aria-label="Часовой пояс" placeholder="UTC+08:00" maxlength="12" value="'+v('zone')+'"></div></div>'+
+ '<div class="field"><label for="scope-'+index+'">К каким обращениям относится</label><input id="scope-'+index+'" name="scope" maxlength="220" placeholder="Например, оплаченные интернет-заказы" value="'+v('scope')+'"></div>'+
+ '<div class="field"><label for="transition-'+index+'">Переход и исключения</label><textarea id="transition-'+index+'" name="transition" maxlength="360" rows="2" placeholder="Например, для более ранних оплат старый срок">'+v('transition')+'</textarea></div>'+
+ '<div class="field"><label for="source-'+index+'">Источник</label><textarea id="source-'+index+'" name="source" maxlength="320" rows="2" placeholder="Название, версия или ссылка на правило">'+v('source')+'</textarea></div></div><div class="button-row"><button type="submit" class="btn primary">Сохранить условия</button></div><p class="detail" role="status" data-pass-feedback hidden></p></form>');
+ const example=edit&&canUseDemo(run,c)&&!Object.values(p).some(Boolean)
+ ?'<div class="button-row" style="margin:0 12px 12px"><button type="button" class="btn secondary" data-pass-demo="'+index+'">Подставить учебные условия</button></div>':'';
+ return '<details class="passport"><summary id="passport-'+index+'"><span>Паспорт изменения</span><span class="passport-status '+(missing.length?'not-ready':'ready')+'">'+status+'</span></summary>'+preview+example+form+'</details>';
+}
+function savePassport(index,data){
+ const run=latest(),change=run?.changes[index];
+ if(!change||!validPassportShape(data)||role!=='editor')return false;
+ return saveAction(next=>{
+   if(next.runs[0]?.id!==run.id||!next.runs[0].changes[index])throw Error('Изменение не найдено. Запустите проверку снова.');
+   next.runs[0].changes[index].passport=data;
+ },'passport_saved',run.id+':'+(change.id||index));
+}
+function handlePassportSubmit(e){
+ const form=e.target.closest('form[data-passport]');
+ if(!form||role!=='editor')return;
+ e.preventDefault();
+ const index=Number(form.dataset.passport),fd=new FormData(form);
+ const data={};
+ for(const [key,max] of Object.entries(PASSPORT_LIMITS))data[key]=String(fd.get(key)||'').trim().slice(0,max);
+ data.zone=data.zone.toUpperCase().replace(/\s/g,'');
+ if(savePassport(index,data)){
+   const next=el('passport-'+index);if(next){next.parentElement.open=true;next.focus({preventScroll:true});}
+   notice(passportMissing(data).length?'Условия сохранены. В паспорте ещё есть вопросы.':'Условия сохранены. Можно подготовить памятку.');
+ }else{
+   const feedback=form.querySelector('[data-pass-feedback]');if(feedback){feedback.hidden=false;feedback.textContent=el('notice').textContent;}
+ }
+}
 let draftContext=null;
 const matchesChange=(item,c)=>item.changeId!==undefined?item.changeId===c.id:item.oldRule===c.old&&item.newRule===c.updated;
 const outdatedFor=(run,c)=>run.findings.filter(item=>matchesChange(item,c)&&item.status==='outdated');
@@ -296,9 +388,9 @@ function renderShift(run){
    const source='<header class="change-header"><span class="step-label">1. Изменение '+(index+1)+' из '+run.changes.length+'</span><h3 id="change-title-'+index+'">Что изменилось</h3><div class="shift-diff"><div><strong>Было</strong>'+esc(c.old||'Правила не было')+'</div><div><strong>Стало</strong>'+esc(c.updated||'Строка удалена')+'</div></div><p class="detail source-note">Источник: редакции регламента, сохранённые в этом запуске.</p></header>';
    const meter=items.length?'<div class="review-meter"><p class="review-progress">Проверено '+done+' из '+items.length+'</p><progress value="'+done+'" max="'+items.length+'" aria-label="Проверенные находки для изменения '+(index+1)+'"></progress></div>':'';
    const evidence='<section class="evidence-step"><span class="step-label">2. Проверка инструкций</span><h4>Какие материалы нужно изменить?</h4>'+meter+(items.length?items.map(findingHTML).join(''):'<p class="detail">Подходящих цитат не найдено. Проверьте остальные инструкции вручную, если они важны для смены.</p>')+'</section>';
-   const desc=!c.updated?'Строка удалена. Новый порядок не указан: поясните его команде вручную.':'В предупреждение попадут только помеченные вами устаревшие материалы: '+stale+'. '+(todo?'Непроверенных: '+todo+'. Их не включаем.':'')+'Ничего не отправится автоматически.';
+   const desc=!c.updated?'Строка удалена. Новый порядок не указан: поясните его команде вручную.':(passportMissing(c.passport).length?'Сначала уточните условия из паспорта. Пока доступен только черновик для уточнения. ':'В предупреждение попадут только помеченные вами устаревшие материалы: '+stale+'. '+(todo?'Непроверенных: '+todo+'. Их не включаем. ':''))+'Ничего не отправится автоматически.';
    const act='<footer class="draft-step"><span class="step-label">3. Памятка для смены</span><p class="detail" id="shift-gate-'+index+'">'+desc+'</p><button class="btn primary" type="button" data-shift="'+index+'" aria-haspopup="dialog" aria-describedby="shift-gate-'+index+'" '+(!c.updated?'disabled':'')+'>Подготовить сообщение для смены</button></footer>';
-   return '<article class="panel change-card" aria-labelledby="change-title-'+index+'">'+source+evidence+act+'</article>';
+   return '<article class="panel change-card" aria-labelledby="change-title-'+index+'">'+source.replace('</header>',passportHTML(run,c,index)+'</header>')+evidence+act+'</article>';
  });
  root.innerHTML='<div class="shift-changes">'+cards.join('')+'</div>';
  const unmatched=run.findings.filter(f=>!run.changes.some(c=>matchesChange(f,c)));
@@ -309,24 +401,39 @@ function openDraft(index){
  if(!change?.updated)return;
  const matches=outdatedFor(run,change);
  const docs=[...new Set(matches.map(f=>f.docTitle))];
- const text=['Коллеги, обновление перед сменой.','','Как работаем теперь: '+change.updated,
+ const passport=change.passport||{},missing=passportMissing(passport),ready=!missing.length;
+ const text=ready?['Коллеги, обновление перед сменой.','','Когда действует: '+passportTime(passport),
+   'Для кого: '+passport.scope,'Переход и исключения: '+passport.transition,'',
+   'Как работаем теперь для указанных случаев: '+change.updated,
    ...(change.old?['Раньше: '+change.old]:[]),'',
    ...(docs.length?['Не копируйте прежнюю формулировку из этих материалов, пока их не обновили:',...docs.map(title=>'• '+title),'']:[]),
-   'Источник: новая редакция регламента из проверки RuleShift.'];
- draftContext={index};el('shift-text').value=text.join('\n');
+   'Источник: '+passport.source]:['Требуется уточнение. Это не инструкция для смены.','','Проверьте в первоисточнике: '+missing.join('; ')+'.',
+   ...(hasFact(passport.source)?['Источник для сверки: '+passport.source]:[]),'Пока условия не подтверждены, не применяйте черновик как новое правило.'];
+ draftContext={index,ready};el('shift-text').value=text.join('\n');
+ el('shift-text').readOnly=!ready;el('shift-copy').disabled=!ready;
+ el('draft-guidance').textContent=ready?'Сверьте условия и при необходимости поправьте текст перед копированием.':'Копирование недоступно до уточнения условий. Закройте окно и заполните паспорт изменения.';
  el('draft-context').textContent='Изменение '+(index+1)+' из '+run.changes.length;
  const sheet=el('shift-draft');sheet.hidden=false;if(typeof sheet.showModal==='function'&&!sheet.open)sheet.showModal();
  el('shift-status').textContent='';el('shift-title').focus();
 }
 async function copyDraft(){
  const input=el('shift-text'),status=el('shift-status');
+ if(draftContext&&!draftContext.ready){status.textContent='Уточните условия в паспорте изменения.';return;}
  if(!draftContext||!input.value.trim()){status.textContent='Введите текст для копирования.';return;}
  let copied=false;
  try {await navigator.clipboard.writeText(input.value);copied=true;}
  catch {input.focus();input.select();}
  status.textContent=copied?'Скопировано. Вставьте сообщение в чат смены сами.':'Текст выделен. Нажмите Ctrl+C или выберите «Скопировать».';
 }
-function initialize(){el('shift-overview').addEventListener('click',e=>{const b=e.target.closest('[data-shift]');if(b&&!b.disabled)openDraft(Number(b.dataset.shift));});el('shift-copy').addEventListener('click',copyDraft);el('shift-close').addEventListener('click',()=>closeDraft(true));el('shift-draft').addEventListener('cancel',event=>{event.preventDefault();closeDraft(true);});el('old-policy').value=EXAMPLE_OLD;el('new-policy').value=EXAMPLE_NEW;document.querySelectorAll('.nav-btn').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));el('role').addEventListener('change',e=>{role=e.target.value;renderAll();notice(role==='viewer'?'Режим наблюдателя: редактирование отключено в интерфейсе. Это не серверная авторизация.':'Режим редактора: можно сохранять данные.','warning');});el('analyze').addEventListener('click',submitAnalysis);el('restore-example').addEventListener('click',()=>{if(role!=='editor')return;el('old-policy').value=EXAMPLE_OLD;el('new-policy').value=EXAMPLE_NEW;notice('Учебный пример подставлен в форму; пока ничего не сохранено.');});el('add-document').addEventListener('click',addDocument);el('documents-list').addEventListener('click',e=>{const b=e.target.closest('[data-delete]');if(!b||role!=='editor')return;const id=b.dataset.delete;if(!confirm('Удалить документ из базы? Сохранённые отчёты останутся неизменными.'))return;if(saveAction(s=>{s.documents=s.documents.filter(d=>d.id!==id);},'document_deleted',id))notice('Документ удалён из текущей базы.');});el('shift-overview').addEventListener('click',e=>{const b=e.target.closest('[data-review]');if(!b||role!=='editor'||b.disabled)return;const {review:id,status}=b.dataset;review(id,status);const buttons=el('shift-overview').querySelectorAll('[data-review]');Array.from(buttons).find(x=>x.dataset.review===id&&x.dataset.status===status)?.focus({preventScroll:true});});el('download-report').addEventListener('click',exportCSV);el('verify-metrics').addEventListener('click',verify);el('export-json').addEventListener('click',()=>{exportFile(JSON.stringify(store,null,2),'ruleshift-data.json','application/json');notice('JSON с исходными записями выгружен.');});el('simulate-failure').addEventListener('change',e=>{failMode=e.target.checked;notice(failMode?'Включена имитация сбоя: новые записи будут отклоняться.':'Имитация сбоя выключена.','warning');});el('reset-data').addEventListener('click',()=>{if(role!=='editor'||!confirm('Удалить все созданные записи и вернуться к исходным учебным данным?'))return;try{persist(seed());renderAll();notice('Учебная база восстановлена.');}catch(e){notice(e.message,'error');}});el('restore-docs').addEventListener('click',()=>{if(role!=='editor'||!confirm('Вернуть пять демонстрационных инструкций? Остальные документы сохранятся.'))return;if(saveAction(s=>{for(const d of seed().documents){if(!s.documents.some(x=>x.id===d.id))s.documents.push(d)}},'demo_docs_restored','seed'))notice('Стартовый набор восстановлен.');});el('import-trigger').addEventListener('click',()=>el('import-json').click());el('import-json').addEventListener('change',e=>{const file=e.target.files?.[0];if(file)importJSON(file);e.target.value='';});renderAll();setView('analysis');}
+function initialize(){
+el('shift-overview').addEventListener('submit',handlePassportSubmit);
+el('shift-overview').addEventListener('click',e=>{
+ const b=e.target.closest('[data-pass-demo]');if(!b||role!=='editor'||b.disabled)return;
+ const index=Number(b.dataset.passDemo),run=latest(),c=run?.changes[index];
+ if(!c||!canUseDemo(run,c)||Object.values(c.passport||{}).some(Boolean))return;
+ if(savePassport(index,{...PASSPORT_DEMO})){const node=el('passport-'+index);node.parentElement.open=true;node.focus({preventScroll:true});notice('Вымышленные условия сохранены. Теперь можно открыть памятку.');}
+});
+el('shift-overview').addEventListener('click' ,e=>{const b=e.target.closest('[data-shift]');if(b&&!b.disabled)openDraft(Number(b.dataset.shift));});el('shift-copy').addEventListener('click',copyDraft);el('shift-close').addEventListener('click',()=>closeDraft(true));el('shift-draft').addEventListener('cancel',event=>{event.preventDefault();closeDraft(true);});el('old-policy').value=EXAMPLE_OLD;el('new-policy').value=EXAMPLE_NEW;document.querySelectorAll('.nav-btn').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));el('role').addEventListener('change',e=>{role=e.target.value;renderAll();notice(role==='viewer'?'Режим наблюдателя: редактирование отключено в интерфейсе. Это не серверная авторизация.':'Режим редактора: можно сохранять данные.','warning');});el('analyze').addEventListener('click',submitAnalysis);el('restore-example').addEventListener('click',()=>{if(role!=='editor')return;el('old-policy').value=EXAMPLE_OLD;el('new-policy').value=EXAMPLE_NEW;notice('Учебный пример подставлен в форму; пока ничего не сохранено.');});el('add-document').addEventListener('click',addDocument);el('documents-list').addEventListener('click',e=>{const b=e.target.closest('[data-delete]');if(!b||role!=='editor')return;const id=b.dataset.delete;if(!confirm('Удалить документ из базы? Сохранённые отчёты останутся неизменными.'))return;if(saveAction(s=>{s.documents=s.documents.filter(d=>d.id!==id);},'document_deleted',id))notice('Документ удалён из текущей базы.');});el('shift-overview').addEventListener('click',e=>{const b=e.target.closest('[data-review]');if(!b||role!=='editor'||b.disabled)return;const {review:id,status}=b.dataset;review(id,status);const buttons=el('shift-overview').querySelectorAll('[data-review]');Array.from(buttons).find(x=>x.dataset.review===id&&x.dataset.status===status)?.focus({preventScroll:true});});el('download-report').addEventListener('click',exportCSV);el('verify-metrics').addEventListener('click',verify);el('export-json').addEventListener('click',()=>{exportFile(JSON.stringify(store,null,2),'ruleshift-data.json','application/json');notice('JSON с исходными записями выгружен.');});el('simulate-failure').addEventListener('change',e=>{failMode=e.target.checked;notice(failMode?'Включена имитация сбоя: новые записи будут отклоняться.':'Имитация сбоя выключена.','warning');});el('reset-data').addEventListener('click',()=>{if(role!=='editor'||!confirm('Удалить все созданные записи и вернуться к исходным учебным данным?'))return;try{persist(seed());renderAll();notice('Учебная база восстановлена.');}catch(e){notice(e.message,'error');}});el('restore-docs').addEventListener('click',()=>{if(role!=='editor'||!confirm('Вернуть пять демонстрационных инструкций? Остальные документы сохранятся.'))return;if(saveAction(s=>{for(const d of seed().documents){if(!s.documents.some(x=>x.id===d.id))s.documents.push(d)}},'demo_docs_restored','seed'))notice('Стартовый набор восстановлен.');});el('import-trigger').addEventListener('click',()=>el('import-json').click());el('import-json').addEventListener('change',e=>{const file=e.target.files?.[0];if(file)importJSON(file);e.target.value='';});renderAll();setView('analysis');}
 initialize();
 })();
 
