@@ -120,3 +120,12 @@ test('synthetic benchmark records a full confusion matrix for conflict candidate
   assert.equal(counts.TP+counts.FN,3);
   assert.deepEqual(counts,{TP:2,FP:0,FN:1,TN:9});
 });
+
+test('exact short clause still detects the old value without an unrelated hit', () => {
+  const a=app();
+  const r=a.analyzeDocuments('Отмена: 60 минут.','Отмена: 30 минут.',[
+    doc('short-exact','Отмена: 60 минут.'),
+    doc('short-unrelated','Доставка: 60 минут.'),
+  ]);
+  assert.deepEqual([...r.findings.filter(f=>f.kind==='old_value').map(f=>f.docId)],['short-exact']);
+});
