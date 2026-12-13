@@ -23,6 +23,8 @@ class RuleShiftBrowser(unittest.TestCase):
         p=self.page
         p.locator("#analyze").click()
         self.assertEqual(p.locator(".finding").count(), 3)
+        p.locator(".passport summary").click()
+        p.get_by_role("button",name="Подставить учебные условия").click()
         for card in p.locator(".finding").all():
             final = card.get_by_role("button", name="Устарело", exact=True)
             old = card.get_by_role("button", name="Подтвердить находку", exact=True)
