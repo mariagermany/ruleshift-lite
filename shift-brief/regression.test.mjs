@@ -25,7 +25,9 @@ const doc = (id, body, title=id) => ({ id, body, title, origin:'demo' });
 const compact = changes => JSON.parse(JSON.stringify(changes.map(({old, updated}) => [old, updated])));
 function draft(app, findings) {
   const state = app.seed();
-  state.runs.push({ changes: app.changedRules(oldPolicy, newPolicy), findings });
+  const changes=app.changedRules(oldPolicy, newPolicy);
+  changes[0].passport={effective:'2026-12-14T09:00',zone:'UTC+08:00',scope:'Оплаченные заказы',transition:'Ранние заказы по старому правилу.',source:'Учебный регламент, редакция 2'};
+  state.runs.push({ changes, findings });
   app.setStore(state);
   app.openDraft(0);
   return app.el('shift-text').value;
