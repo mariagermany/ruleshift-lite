@@ -3,6 +3,7 @@ import os
 from pathlib import Path
 import unittest
 from playwright.sync_api import sync_playwright
+from passport_test import fill_passport
 
 class RuleShiftUX(unittest.TestCase):
     @classmethod
@@ -72,6 +73,7 @@ class RuleShiftUX(unittest.TestCase):
         cards.nth(0).get_by_role("button",name="Устарело",exact=True).first.click()
         first_name=cards.nth(0).locator(".finding h4").first.inner_text()
         self.assertIn("FAQ: где мой заказ",cards.nth(1).inner_text())
+        fill_passport(cards.nth(1),scope="Проверка доставки")
         opener=cards.nth(1).get_by_role("button",name="Подготовить сообщение для смены")
         opener.click()
         self.assertIn(updated_second,p.locator("#shift-text").input_value())
