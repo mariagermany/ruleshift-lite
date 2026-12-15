@@ -133,6 +133,37 @@ textarea{border-color:#bdcbc1;scroll-margin-top:16px}
 @media(max-width:620px){.case-grid{grid-template-columns:1fr}}
 
 </style>
+<style id="shift-first-screen">
+:root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
+#view-analysis .heading{margin-bottom:18px}
+#view-analysis .heading h1{max-width:24ch;letter-spacing:-.025em}
+#view-analysis .heading p{color:#465950}
+#shift-start .start-kicker{font-weight:720;font-size:14px;margin:0 0 4px}
+#shift-start .start-note{color:#465950;font-size:13px;margin:0;line-height:1.5}
+#shift-start .start-buttons{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#shift-start .start-meta{margin:12px 0 0}
+#shift-start .start-meta summary,#unified-start summary{font-weight:650;color:#285b48;cursor:pointer;min-height:44px;padding-block:10px}
+#shift-start .start-meta .field{max-width:250px;margin:6px 0 0}
+#shift-start .inline-note{color:#526158}
+#unified-start{padding-block:6px}
+#unified-start .scenario-tools p{color:#465950;font-size:13px;line-height:1.5}
+#unified-start .btn{display:inline-flex;align-items:center;text-decoration:none}
+#unified-start .btn:hover{text-decoration:underline}
+#view-analysis a:focus-visible,#view-analysis summary:focus-visible{outline:3px solid #12679a;outline-offset:3px}
+#shift-start #analyze,#unified-start .btn{min-height:44px}
+#view-analysis .pill{color:#3d6656}
+@media(max-width:760px){
+ #view-analysis .heading{margin:18px 0 13px}
+ #view-analysis .heading .pill{margin-top:8px}
+ #shift-start{padding:14px;margin-bottom:12px}
+ #shift-start .start-buttons{margin-top:9px}
+ #shift-start #analyze{width:100%}
+ #shift-start .start-meta{margin-top:5px}
+ #view-analysis .steps{display:none}
+ #view-analysis textarea,#view-analysis input,#view-analysis select{font-size:16px}
+}
+@media(max-width:350px){#view-analysis .heading h1{font-size:25px}#view-analysis .result-top{margin:10px 0 8px}#view-analysis .result-top p{margin-bottom:8px}#view-analysis .change-card>.change-header,#view-analysis .change-card>.draft-step{padding-block:10px}#view-analysis .draft-step p{margin-block:6px}#view-analysis .shift-diff{gap:7px}}
+</style>
 </head>
 <body>
 <div class="layout">
@@ -151,23 +182,22 @@ textarea{border-color:#bdcbc1;scroll-margin-top:16px}
     <header class="topbar"><div><span class="online-dot"></span> Рабочее пространство <span class="slash">/</span> <span id="breadcrumb">Проверка регламента</span></div><div class="top-controls"><label class="small-label" for="role">Режим:</label><select id="role" aria-label="Режим доступа"><option value="editor">Редактор (демо)</option><option value="viewer">Наблюдатель (демо)</option></select></div></header>
     <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
     <section id="view-analysis" class="view">
-      <div class="heading"><div><div class="eyebrow">RuleShift / Перед сменой</div><h1>Что сказать команде об изменении?</h1><p>В учебном примере срок отмены меняется с 60 до 30 минут. Нажмите «Найти затронутые инструкции», затем проверьте, к каким заказам относится изменение. База знаний не изменится. Памятку вы отправляете сами.</p></div><span class="pill">Учебная песочница</span></div>
-      <div id="shift-start" class="panel"><div class="form-foot"><div class="field"><label for="data-type">Источник данных</label><select id="data-type"><option value="demo">Учебные, вымышленные</option><option value="deidentified">Реальные, обезличенные</option></select></div><div class="form-actions"><span id="doc-count" class="inline-note"></span><button id="analyze" type="button" class="btn primary editor-only">Найти затронутые инструкции</button></div></div></div>
-      <section class="panel" id="unified-start" aria-label="Учебные сценарии RuleShift">
-<h2>Учебные сценарии RuleShift</h2>
-<p>Памятка для смены открывается после проверки регламента. Для локальной репетиции очереди загрузите вымышленный лимит или KYC. Апелляции проверяются отдельно, по своему учебному правилу.</p>
-<div class="button-row"><button type="button" class="btn secondary editor-only" data-queue-demo="L">Проверить учебный лимит</button><button type="button" class="btn secondary editor-only" data-queue-demo="K">Проверить учебный KYC</button><a class="btn secondary" href="appeals.html">Апелляции QA</a><a class="btn secondary" href="dz3/Index.html">Открыть отдельный экран ДЗ-3</a></div>
-<p id="queue-count" class="detail"></p></section>
+      <div class="heading"><div><div class="eyebrow">Перед сменой</div><h1>Подготовить памятку для смены</h1><p>Проверьте, что изменилось и как теперь отвечать клиентам.</p></div><span class="pill">Учебный режим</span></div>
+      <div id="shift-start" class="panel"><div class="form-foot"><div><p class="start-kicker">Учебный пример с отменой заказа</p><p class="start-note">Срок изменился с 60 до 30 минут. Оба правила уже заполнены. Ничего не отправляется автоматически.</p></div><div class="start-buttons"><button id="analyze" type="button" class="btn primary editor-only">Сравнить правила</button></div></div><details class="start-meta"><summary>Настройки проверки</summary><div class="field"><label for="data-type">Тип данных</label><select id="data-type"><option value="demo">Учебные, вымышленные</option><option value="deidentified">Реальные, обезличенные</option></select></div><span id="doc-count" class="inline-note"></span></details></div>
+      <details class="panel" id="unified-start" aria-label="Другие учебные задачи"><summary>Другие учебные задачи</summary><div class="scenario-tools">
+<p>Две отдельные задачи. Подготовить заявку в очередь или проверить спорную оценку QA. Здесь нет подключения к рабочим системам.</p>
+<div class="button-row"><button type="button" class="btn secondary editor-only" data-queue-demo="L">Заявка по лимиту</button><button type="button" class="btn secondary editor-only" data-queue-demo="K">Заявка на проверку личности</button><a class="btn secondary" href="appeals.html">Проверить оценку QA</a><a class="btn secondary" href="dz3/Index.html">Открыть учебную форму заявки</a></div>
+<p id="queue-count" class="detail"></p></div></details>
 <dialog id="queue-dialog" class="panel draft-sheet" aria-labelledby="queue-title">
 <h2 id="queue-title">Черновик очереди ДЗ-3</h2><p>Локальная репетиция, в Google Sheets ничего не отправлено.</p>
 <p id="queue-preview" style="white-space:pre-line"></p><label><input id="queue-failure" type="checkbox" style="width:auto"> Симулировать ошибку сохранения</label>
 <div class="button-row"><button id="queue-save" type="button" class="btn primary">Сохранить только в этом браузере</button><button id="queue-close" type="button" class="btn secondary">Закрыть</button></div><p id="queue-status" role="status"></p></dialog>
 <details id="guided-demo" class="guide">
-        <summary>Демо за минуту. 60 → 30 минут на отмену</summary>
+        <summary>Как пройти пример</summary>
         <div class="guide-content">
-          <p>У двух вымышленных клиентов после оплаты прошло 45 минут. Сможет ли каждый отменить заказ сам?</p>
+          <p>У каждого клиента после оплаты прошло 45 минут. Проверьте, кто ещё может отменить заказ сам.</p>
           <ol>
-            <li>В режиме редактора с заполненным учебным примером нажмите <strong>«Найти затронутые инструкции»</strong>. Сверьте сроки в «Было / Стало».</li>
+            <li>Нажмите <strong>«Сравнить правила»</strong> и сверьте сроки в блоке «Было / Стало».</li>
             <li>Откройте <strong>«Паспорт изменения»</strong> и нажмите <strong>«Подставить учебные условия»</strong>, если они ещё не сохранены.</li>
             <li>В <strong>«Разобрать случай»</strong> сравните «До перехода» и «После перехода». В обоих случаях прошло 45 минут, но применяются разные правила. Затем нажмите <strong>«Подготовить сообщение для смены»</strong> и проверьте черновик.</li>
           </ol>
@@ -175,13 +205,19 @@ textarea{border-color:#bdcbc1;scroll-margin-top:16px}
         </div>
       </details>
       <div class="steps"><div><b>1</b><span>Сравнить редакции</span></div><i></i><div><b>2</b><span>Проверить цитаты</span></div><i></i><div><b>3</b><span>Подготовить сообщение</span></div></div>
-      <div class="panel form-panel"><div class="panel-title"><div><h2>Сравнение редакций</h2><p>В примере изменилось время отмены заказа. Обе редакции уже заполнены.</p></div><button class="btn text-btn editor-only" id="restore-example" type="button">Восстановить пример</button></div><div class="form-grid"><div class="field"><label for="old-policy">Старая редакция</label><textarea id="old-policy" spellcheck="false" rows="7"></textarea></div><div class="field"><label for="new-policy">Новая редакция</label><textarea id="new-policy" spellcheck="false" rows="7"></textarea></div></div></div>
-      <div id="results-empty" class="empty-results"><div class="empty-icon">⌁</div><h2>Здесь появятся изменения и кнопка памятки</h2><p>Запустите проверку. Система не редактирует документы автоматически.</p></div>
-      <section id="results" hidden><div class="result-top"><div><div class="eyebrow">02 / Результат последней проверки</div><h2 id="result-heading" tabindex="-1">Что изменилось и где это важно</h2><p id="result-meta"></p></div></div><section id="shift-overview" aria-label="Изменения в регламенте"></section><dialog id="shift-draft" class="panel draft-sheet" aria-labelledby="shift-title" hidden><div id="draft-context" class="step-label"></div><h2 id="shift-title" tabindex="-1">Черновик для чата смены</h2><p class="detail" id="draft-guidance"></p><label for="shift-text">Сообщение команде</label><textarea id="shift-text" rows="8"></textarea><div class="button-row"><button type="button" class="btn primary" id="shift-copy">Скопировать текст</button><button type="button" class="btn secondary" id="shift-close">Закрыть черновик</button></div><p class="detail">Ничего не отправляется автоматически. Заявка редактору базы знаний здесь не создаётся.</p><p id="shift-status" role="status"></p></dialog><details class="run-summary"><summary>Сводка последней проверки</summary><section class="panel" aria-label="Итоги проверки"><div class="panel-title"><h2>Итоги проверки</h2><button id="download-report" type="button" class="btn secondary">Выгрузить CSV</button></div><div id="summary-cards" class="kpi-grid compact"></div></section></details><p class="method-note">Подсветка строится по тексту и числовым значениям. Это детерминированные правила, не LLM-вывод и не доказательство юридического противоречия. Решение принимает сотрудник.</p></section>
+      <div class="panel form-panel"><div class="panel-title"><div><h2>Тексты правил</h2><p>Можно заменить оба текста своими учебными примерами.</p></div><button class="btn text-btn editor-only" id="restore-example" type="button">Восстановить пример</button></div><div class="form-grid"><div class="field"><label for="old-policy">Старая редакция</label><textarea id="old-policy" spellcheck="false" rows="7"></textarea></div><div class="field"><label for="new-policy">Новая редакция</label><textarea id="new-policy" spellcheck="false" rows="7"></textarea></div></div></div>
+      <div id="results-empty" class="empty-results"><div class="empty-icon">⌁</div><h2>Результата пока нет</h2><p>Сравните правила, чтобы открыть черновик памятки.</p></div>
+      <section id="results" hidden><div class="result-top"><div><div class="eyebrow">02 / Результат последней проверки</div><h2 id="result-heading" tabindex="-1">Что изменилось</h2><p id="result-meta"></p></div></div><section id="shift-overview" aria-label="Изменения в регламенте"></section><dialog id="shift-draft" class="panel draft-sheet" aria-labelledby="shift-title" hidden><div id="draft-context" class="step-label"></div><h2 id="shift-title" tabindex="-1">Черновик для чата смены</h2><p class="detail" id="draft-guidance"></p><label for="shift-text">Сообщение команде</label><textarea id="shift-text" rows="8"></textarea><div class="button-row"><button type="button" class="btn primary" id="shift-copy">Скопировать текст</button><button type="button" class="btn secondary" id="shift-close">Закрыть черновик</button></div><p class="detail">Ничего не отправляется автоматически. Заявка редактору базы знаний здесь не создаётся.</p><p id="shift-status" role="status"></p></dialog><details class="run-summary"><summary>Сводка последней проверки</summary><section class="panel" aria-label="Итоги проверки"><div class="panel-title"><h2>Итоги проверки</h2><button id="download-report" type="button" class="btn secondary">Выгрузить CSV</button></div><div id="summary-cards" class="kpi-grid compact"></div></section></details><p class="method-note">Подсветка строится по тексту и числовым значениям. Это детерминированные правила, не LLM-вывод и не доказательство юридического противоречия. Решение принимает сотрудник.</p></section>
     </section>
-    <section id="view-documents" class="view" hidden><div class="heading"><div><div class="eyebrow">02 / Данные</div><h1>База инструкций</h1><p>Здесь хранятся документы, по которым выполняется проверка.</p></div><span class="pill">Хранение в браузере</span></div><div class="panel"><div class="panel-title"><div><h2>Добавить инструкцию</h2><p>Сохранение проверяется повторным открытием страницы.</p></div></div><div class="field"><label for="doc-title">Название</label><input id="doc-title" placeholder="Например, FAQ по лимитам" maxlength="120"></div><div class="field"><label for="doc-body">Текст инструкции</label><textarea id="doc-body" rows="3" placeholder="Введите текст инструкции"></textarea></div><div class="form-foot"><div class="field"><label for="doc-origin">Тип записи</label><select id="doc-origin"><option value="demo">Учебная (вымышленная)</option><option value="deidentified">Обезличенная фактическая</option></select></div><button class="btn primary editor-only" id="add-document">Добавить и сохранить</button></div></div><div class="section-title"><h2>Документы <span id="documents-num"></span></h2><button class="btn secondary editor-only" id="restore-docs">Вернуть учебный набор</button></div><div id="documents-list" class="doc-list"></div></section>
+    <section id="view-documents" class="view" hidden><div class="heading"><div><div class="eyebrow">02 / Данные</div><h1>База инструкций</h1><p>Здесь хранятся документы, по которым выполняется проверка.</p></div><span class="pill">Хранение в браузере</span></div><section class="panel" aria-labelledby="kb-import-title">
+<h2 id="kb-import-title">Добавить локальный снимок Confluence</h2>
+<p>RuleShift не подключён к Confluence. Выберите разрешённый обезличенный файл в формате RuleShift JSON. Не загружайте конфиденциальные данные. Файл не отправляется по сети.</p>
+<p>После подтверждения текст и сведения об источнике останутся в хранилище этого браузера. Для корпоративного использования нужен одобренный организацией контур.</p>
+<div class="field"><label for="kb-file">Выбрать подготовленный JSON</label><input class="editor-only" id="kb-file" type="file" accept=".json,application/json"></div>
+<p id="kb-status" role="status"></p><div id="kb-preview" hidden><h3>Предпросмотр страниц</h3><ol id="kb-rows"></ol><div class="button-row"><button class="btn primary" id="kb-confirm" type="button" disabled>Сохранить снимок в этом браузере</button><button class="btn secondary" id="kb-cancel" type="button">Отменить</button></div></div></section>
+<div class="panel"><div class="panel-title"><div><h2>Добавить инструкцию</h2><p>Сохранение проверяется повторным открытием страницы.</p></div></div><div class="field"><label for="doc-title">Название</label><input id="doc-title" placeholder="Например, FAQ по лимитам" maxlength="120"></div><div class="field"><label for="doc-body">Текст инструкции</label><textarea id="doc-body" rows="3" placeholder="Введите текст инструкции"></textarea></div><div class="form-foot"><div class="field"><label for="doc-origin">Тип записи</label><select id="doc-origin"><option value="demo">Учебная (вымышленная)</option><option value="deidentified">Обезличенная фактическая</option></select></div><button class="btn primary editor-only" id="add-document">Добавить и сохранить</button></div></div><div class="section-title"><h2>Документы <span id="documents-num"></span></h2><button class="btn secondary editor-only" id="restore-docs">Вернуть учебный набор</button></div><div id="documents-list" class="doc-list"></div></section>
     <section id="view-metrics" class="view" hidden><div class="heading"><div><div class="eyebrow">03 / Аналитика</div><h1>Метрики и события</h1><p>Метрики вычисляются из сохранённых запусков и решений пользователя, без придуманных значений.</p></div><span class="pill">Обновляются после действий</span></div><div id="metric-cards" class="kpi-grid"></div><div class="panel"><h2>Определения метрик</h2><div class="table-wrap"><table><thead><tr><th>Метрика</th><th>Как считаем</th><th>Источник</th></tr></thead><tbody><tr><td>Запуски анализа</td><td>Количество сохранённых запусков</td><td>runs[].id</td></tr><tr><td>Найденные старые значения</td><td>Число находок типа old_value в последнем запуске</td><td>runs[last].findings[]</td></tr><tr><td>Тематические совпадения</td><td>Число находок типа related в последнем запуске</td><td>runs[last].findings[]</td></tr><tr><td>Проверено сотрудником</td><td>Количество находок последнего запуска с решением «Устарело», «Связано, но менять не нужно» или «Отклонить»</td><td>runs[last].findings[].status</td></tr><tr><td>Охват проверки</td><td>Число просканированных документов / число документов на момент запуска × 100%</td><td>runs[last].scanned и .totalDocs</td></tr></tbody></table></div><div class="verify-row"><button class="btn secondary" id="verify-metrics">Сверить с записями</button><span id="audit-result"></span></div></div><div class="panel"><div class="panel-title"><div><h2>Журнал событий</h2><p>События записываются при успешном изменении данных.</p></div><button class="btn secondary" id="export-json">Экспорт данных JSON</button></div><div class="table-wrap"><table><thead><tr><th>Дата</th><th>Событие</th><th>Объект</th></tr></thead><tbody id="event-rows"></tbody></table></div></div></section>
-    <section id="view-about" class="view" hidden><div class="heading"><div><div class="eyebrow">04 / Методика</div><h1>Что умеет эта версия</h1><p>Границы решения и проверки — часть исследовательской добросовестности.</p></div></div><div class="panel about-grid"><div><h2>Сценарий</h2><p>Руководитель вносит старую и новую редакции правила и запускает анализ. Система сохраняет запуск, показывает точные старые значения в инструкциях, а также связанные документы. Сотрудник различает устаревшую инструкцию, актуальный материал по теме и ошибочную находку.</p><h2>Правило анализа</h2><p>Система сопоставляет строки редакций и игнорирует перемещение неизменных строк. Старое число с той же единицей и общие слова должны встретиться в одном фрагменте, чтобы подсветить потенциальный конфликт. Совпадение по теме без старого значения помечается как «проверить вручную».</p><h2>Ограничения</h2><p>На этом экране очередь учебная и хранится в браузере. <strong>Интеграция ДЗ №3 с Google Sheets сохранена отдельно</strong> и работает при запуске через настроенный Apps Script. Этот экран не записывает в Google Sheets и пока не подключён к Confluence. RuleShift не меняет инструкции автоматически и не синхронизирует данные между пользователями. Режим наблюдателя не заменяет вход с рабочими правами. Поиск в этой сборке работает по словам и значениям, без языковой модели.</p></div><div><h2>Проверка отказов</h2><p>Включите симуляцию недоступного хранилища и попробуйте сохранить анализ или документ. Запись не должна появиться, а ошибка должна быть понятной.</p><label class="switch-row"><input id="simulate-failure" type="checkbox"> Симулировать сбой сохранения</label><p class="small-muted">Тестовый переключатель работает только в текущей вкладке.</p><h2>Данные</h2><p>Все пять стартовых инструкций вымышлены. JSON содержит снимок проверенного корпуса для каждого нового запуска. CSV связывает подсказку алгоритма и решение сотрудника с конкретным изменением. Храните выгрузки так же аккуратно, как исходные данные. Фактические записи загружаются только самим пользователем и должны быть обезличены. Использование конфиденциальных материалов запрещено для публичной демоверсии.</p><div class="button-row"><button class="btn secondary editor-only" id="import-trigger">Импорт JSON</button><input id="import-json" type="file" accept="application/json,.json" hidden><button class="btn danger editor-only" id="reset-data">Сбросить учебное хранилище</button></div></div></div></section>
+    <section id="view-about" class="view" hidden><div class="heading"><div><div class="eyebrow">04 / Методика</div><h1>Что умеет эта версия</h1><p>Границы решения и проверки — часть исследовательской добросовестности.</p></div></div><div class="panel about-grid"><div><h2>Сценарий</h2><p>Руководитель вносит старую и новую редакции правила и запускает анализ. Система сохраняет запуск, показывает точные старые значения в инструкциях, а также связанные документы. Сотрудник различает устаревшую инструкцию, актуальный материал по теме и ошибочную находку.</p><h2>Правило анализа</h2><p>Система сопоставляет строки редакций и игнорирует перемещение неизменных строк. Старое число с той же единицей и общие слова должны встретиться в одном фрагменте, чтобы подсветить потенциальный конфликт. Совпадение по теме без старого значения помечается как «проверить вручную».</p><h2>Ограничения</h2><p>На этом экране очередь учебная и хранится в браузере. <strong>Интеграция ДЗ №3 с Google Sheets сохранена отдельно</strong> и работает при запуске через настроенный Apps Script. Этот экран не записывает в Google Sheets и пока не подключён к Confluence. RuleShift не меняет инструкции автоматически и не синхронизирует данные между пользователями. Режим наблюдателя не заменяет вход с рабочими правами. Поиск в этой сборке работает по словам и значениям, без языковой модели. Разрешённый обезличенный снимок можно добавить вручную в разделе «База инструкций». Предпросмотр не сохраняет данные.</p></div><div><h2>Проверка отказов</h2><p>Включите симуляцию недоступного хранилища и попробуйте сохранить анализ или документ. Запись не должна появиться, а ошибка должна быть понятной.</p><label class="switch-row"><input id="simulate-failure" type="checkbox"> Симулировать сбой сохранения</label><p class="small-muted">Тестовый переключатель работает только в текущей вкладке.</p><h2>Данные</h2><p>Все пять стартовых инструкций вымышлены. JSON содержит снимок проверенного корпуса для каждого нового запуска. CSV связывает подсказку алгоритма и решение сотрудника с конкретным изменением. Храните выгрузки так же аккуратно, как исходные данные. Фактические записи загружаются только самим пользователем и должны быть обезличены. Использование конфиденциальных материалов запрещено для публичной демоверсии.</p><div class="button-row"><button class="btn secondary editor-only" id="import-trigger">Импорт JSON</button><input id="import-json" type="file" accept="application/json,.json" hidden><button class="btn danger editor-only" id="reset-data">Сбросить учебное хранилище</button></div></div></div></section>
     <footer>RuleShift · Прототип для индивидуального проекта ВШЭ · Учебные данные</footer>
   </main>
 </div>
@@ -289,7 +325,7 @@ function analyzeDocuments(before,after,docs){
  return {changes,findings:out};
 }
 function renderAll(){el('doc-count').textContent=`${store.documents.length} инструкций в базе`;el('documents-num').textContent='('+store.documents.length+')';const viewer=role==='viewer';document.querySelectorAll('.editor-only').forEach(e=>e.disabled=viewer);el('old-policy').readOnly=viewer;el('new-policy').readOnly=viewer;el('data-type').disabled=viewer;el('doc-title').readOnly=viewer;el('doc-body').readOnly=viewer;el('doc-origin').disabled=viewer;renderDocs();renderResults();renderMetrics();}
-function renderDocs(){el('documents-list').innerHTML=store.documents.map(d=>`<div class="doc-item"><div><h3>${esc(d.title)}</h3><span class="tag ${d.origin==='demo'?'demo':'real'}">${d.origin==='demo'?'Учебная запись':'Обезличенная фактическая'}</span><p>${esc(d.body)}</p></div><button class="btn danger editor-only" data-delete="${esc(d.id)}" ${role==='viewer'?'disabled':''}>Удалить</button></div>`).join('')||'<div class="empty-results">В базе пока нет документов.</div>';}
+function renderDocs(){el('documents-list').innerHTML=store.documents.map(d=>`<div class="doc-item"><div><h3>${esc(d.title)}</h3><span class="tag ${d.origin==='demo'?'demo':'real'}">${d.origin==='demo'?'Учебная запись':'Обезличенная фактическая'}</span><p>${esc(d.body)}</p>${knowledgeMeta(d)}</div><button class="btn danger editor-only" data-delete="${esc(d.id)}" ${role==='viewer'?'disabled':''}>Удалить</button></div>`).join('')||'<div class="empty-results">В базе пока нет документов.</div>';}
 function latest(){return store.runs[0]||null;}
 const kpi=(title,n,sub)=>`<div class="kpi"><div class="kpi-label">${esc(title)}</div><strong>${esc(n)}</strong><p>${esc(sub)}</p></div>`;
 function renderResults(){const run=latest();el('results').hidden=!run;el('results-empty').hidden=!!run;renderShift(run);if(!run)return;const old=run.findings.filter(f=>f.kind==='old_value').length;const related=run.findings.filter(f=>f.kind==='related').length;const reviewed=run.findings.filter(f=>!['pending','confirmed'].includes(f.status)).length;el('result-meta').textContent=`Запуск ${date(run.at)} · ${run.scanned} документов · ${run.origin==='demo'?'учебные данные':'обезличенные фактические'}`;el('summary-cards').innerHTML=kpi('Возможные конфликты',old,'Есть цитата со старым значением')+kpi('Тематические совпадения',related,'Нужна ручная проверка')+kpi('Решения сотрудника',reviewed,'Устарело, актуально или отклонено');
@@ -299,7 +335,7 @@ function findingHTML(f){
  const labels={pending:'Ожидает проверки',confirmed:'Старая отметка: проверьте снова',outdated:'Устарело',related_reviewed:'Актуально',dismissed:'Отклонено'};
  const options=[['outdated','Устарело'],['related_reviewed','Связано, но менять не нужно'],['dismissed','Отклонить']];
  const buttons=options.map(([value,text])=>'<button type="button" class="btn secondary editor-only" data-review="'+esc(f.id)+'" data-status="'+value+'" aria-pressed="'+String(f.status===value)+'" '+(role==='viewer'?'disabled':'')+'>'+text+'</button>').join('');
- return '<article class="finding"><div class="finding-head"><div><h4>'+esc(f.docTitle)+'</h4><p class="detail">'+(f.kind==='old_value'?'Найдено старое значение':'Тематическое совпадение')+' · '+(f.origin==='demo'?'Учебный документ':'Обезличенный документ')+'</p></div><span class="tag '+(!isSettled(f.status)?'pending':f.status==='outdated'?'high':'ok')+'">'+esc(labels[f.status]||'Не проверено')+'</span></div><blockquote class="evidence">«'+esc(f.quote)+'»</blockquote><details class="review-reason"><summary>Почему здесь эта цитата?</summary><p>'+esc(f.reason)+'</p></details><div role="group" aria-label="Решение по документу: '+esc(f.docTitle)+'" class="actions">'+buttons+'</div></article>';
+ return '<article class="finding"><div class="finding-head"><div><h4>'+esc(f.docTitle)+'</h4><p class="detail">'+(f.kind==='old_value'?'Найдено старое значение':'Тематическое совпадение')+' · '+(f.origin==='demo'?'Учебный документ':'Обезличенный документ')+'</p>'+knowledgeMeta(latest()?.corpus?.find(d=>d.id===f.docId))+'</div><span class="tag '+(!isSettled(f.status)?'pending':f.status==='outdated'?'high':'ok')+'">'+esc(labels[f.status]||'Не проверено')+'</span></div><blockquote class="evidence">«'+esc(f.quote)+'»</blockquote><details class="review-reason"><summary>Почему здесь эта цитата?</summary><p>'+esc(f.reason)+'</p></details><div role="group" aria-label="Решение по документу: '+esc(f.docTitle)+'" class="actions">'+buttons+'</div></article>';
 }
 
 function renderMetrics(){const run=latest();const old=run?run.findings.filter(f=>f.kind==='old_value').length:0,linked=run?run.findings.filter(f=>f.kind==='related').length:0,reviewed=run?run.findings.filter(f=>!['pending','confirmed'].includes(f.status)).length:0,coverage=run&&run.totalDocs?Math.round(run.scanned/run.totalDocs*100):0;el('metric-cards').innerHTML=kpi('Запуски анализа',store.runs.length,'Сохранённые runs')+kpi('Найдено старых значений',old,'Последний запуск')+kpi('Тематические совпадения',linked,'Последний запуск')+kpi('Проверено сотрудником',reviewed,'Последний запуск')+kpi('Охват проверки',run?coverage+'%':'—','Отсканированные / всего')+kpi('Учебные документы',store.documents.filter(d=>d.origin==='demo').length,'Без реальных клиентских данных');el('event-rows').innerHTML=store.events.slice(0,100).map(e=>`<tr><td>${esc(date(e.at))}</td><td>${esc(e.type)}</td><td>${esc(e.entityId)}</td></tr>`).join('')||'<tr><td colspan="3">Событий пока нет</td></tr>';}
@@ -311,7 +347,7 @@ function sameLatestAnalysis(run,old,updated,origin,docs){
 function submitAnalysis(){const old=el('old-policy').value.trim(),updated=el('new-policy').value.trim();if(!old||!updated){notice('Заполните обе редакции правила. Пустой ввод не сохраняется.','error');return;}if(normalize(old)===normalize(updated)){notice('Редакции одинаковые. Укажите действительное изменение, чтобы провести проверку.','error');return;}if(!store.documents.length){notice('Сначала добавьте хотя бы одну инструкцию в базу.','error');return;}if(role!=='editor'){notice('Наблюдатель не может запускать анализ.','error');return;}
  const origin=el('data-type').value;
  if(sameLatestAnalysis(latest(),old,updated,origin,store.documents)){notice('Эти редакции уже проверены на той же базе. Новый запуск не создан; прежние решения сохранены.');return;}
- const calc=analyzeDocuments(old,updated,store.documents);if(!calc.changes.length){notice('Изменился порядок или формат, но не сами строки. Анализ не сохранён.','warning');return;}const id=uid();const run={id,at:now(),method:METHOD,oldPolicy:old,newPolicy:updated,origin,corpus:store.documents.map(({id,title,body,origin})=>({id,title,body,origin})),scanned:store.documents.length,totalDocs:store.documents.length,changes:calc.changes,findings:calc.findings};const succeeded=saveAction(s=>{s.runs.unshift(run);},'analysis_completed',id);if(succeeded){notice(`Анализ сохранён: ${calc.findings.length} совпадений для проверки. Результаты останутся после перезагрузки.`);el('result-heading').focus({preventScroll:true});el('results').scrollIntoView({block:'start',behavior:'instant'});}}
+ const calc=analyzeDocuments(old,updated,store.documents);if(!calc.changes.length){notice('Изменился порядок или формат, но не сами строки. Анализ не сохранён.','warning');return;}const id=uid();const run={id,at:now(),method:METHOD,oldPolicy:old,newPolicy:updated,origin,corpus:store.documents.map(({id,title,body,origin,sourceName,sourceVersion,sourceUrl})=>({id,title,body,origin,sourceName,sourceVersion,sourceUrl})),scanned:store.documents.length,totalDocs:store.documents.length,changes:calc.changes,findings:calc.findings};const succeeded=saveAction(s=>{s.runs.unshift(run);},'analysis_completed',id);if(succeeded){notice(`Анализ сохранён: ${calc.findings.length} совпадений для проверки. Результаты останутся после перезагрузки.`);el('result-heading').focus({preventScroll:true});el('results').scrollIntoView({block:'start',behavior:'instant'});}}
 function addDocument(){const title=el('doc-title').value.trim(),body=el('doc-body').value.trim();if(!title||!body){notice('Название и текст инструкции обязательны. Пустая запись не создана.','error');return;}if(!window.confirm('Добавить инструкцию и сохранить её в браузере?'))return;const id=uid();if(saveAction(s=>s.documents.push({id,title,body,origin:el('doc-origin').value,createdAt:now()}),'document_created',id)){el('doc-title').value='';el('doc-body').value='';notice('Инструкция сохранена. Для проверки устойчивости обновите страницу.');}}
 function review(id,status){if(!['outdated','related_reviewed','dismissed'].includes(status))return;if(saveAction(s=>{const f=s.runs[0]?.findings.find(f=>f.id===id);if(!f)throw Error('Не найдена запись для изменения.');f.status=status;f.reviewedAt=now();},'finding_reviewed',id)){notice('Решение записано в журнал событий.');}}
 function exportFile(content,filename,mime){const blob=new Blob([content],{type:mime});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);}
@@ -668,7 +704,66 @@ el('queue-save').addEventListener('click',saveRehearsal);
 el('queue-close').addEventListener('click',()=>el('queue-dialog').close());
 el('queue-dialog').addEventListener('close',()=>{rehearsalDraft=null;});
 
+
+const importMaxBytes=512*1024, importMaxRows=30;
+let importPreview=null, importAttempt=0;
+function parseKnowledgeFile(raw){
+ const data=JSON.parse(raw);
+ if(!data||data.format!=='ruleshift-kb-v1'||!Array.isArray(data.pages)||!data.pages.length||data.pages.length>importMaxRows)throw Error('Нужен JSON RuleShift с 1–30 страницами.');
+ if(Object.keys(data).some(k=>!['format','pages'].includes(k)))throw Error('В файле есть неизвестные поля.');
+ const seen=new Set();
+ const rows=data.pages.map((p,i)=>{
+   if(!p||Object.keys(p).some(k=>!['title','text','version','sourceUrl'].includes(k)))throw Error('Неизвестное поле у страницы '+(i+1)+'.');
+   const limits={title:120,text:16000,version:80,sourceUrl:2048};
+   for(const [k,max] of Object.entries(limits))if(typeof p[k]!=='string'||!p[k].trim()||p[k].length>max||p[k].includes('\u0000'))throw Error('Проверьте поля страницы '+(i+1)+'.');
+   let url;try{url=new URL(p.sourceUrl);}catch{throw Error('Неверная ссылка у страницы '+(i+1)+'.');}
+   if(url.protocol!=='https:'||url.username||url.password||url.search||url.hash)throw Error('Нужна ссылка HTTPS без логина, параметров и фрагмента.');
+   const sourceUrl=url.href, version=p.version.trim(), key=sourceUrl+'\n'+version;
+   if(seen.has(key))throw Error('Одна и та же версия страницы встречается больше одного раза.');
+   seen.add(key);
+   return {title:p.title.trim(),body:p.text.trim(),sourceName:'Confluence, локальный снимок',sourceVersion:version,sourceUrl,origin:'deidentified'};
+ });
+ return rows;
+}
+function resetKnowledgePreview(){
+ importAttempt++;importPreview=null;el('kb-confirm').disabled=true;
+ el('kb-rows').replaceChildren();el('kb-preview').hidden=true;
+}
+async function onKnowledgeFile(){
+ resetKnowledgePreview();
+ const current=importAttempt;const file=el('kb-file').files[0];const status=el('kb-status');
+ if(!file){status.textContent='Файл не выбран.';return;}
+ if(!/\.json$/i.test(file.name)||!file.size||file.size>importMaxBytes){status.textContent='Выберите JSON до 512 КБ.';return;}
+ try{
+   const rows=parseKnowledgeFile(await file.text());
+   if(current!==importAttempt||role!=='editor')return;
+   importPreview=rows;
+   const target=el('kb-rows');
+   rows.forEach(p=>{
+     const li=document.createElement('li'), title=document.createElement('strong'), meta=document.createElement('p'), sample=document.createElement('p');
+     title.textContent=p.title;meta.textContent='Версия '+p.sourceVersion+' · '+p.sourceUrl;sample.textContent=p.body.slice(0,220);
+     li.append(title,meta,sample);target.append(li);
+   });
+   el('kb-preview').hidden=false;
+   el('kb-confirm').disabled=false;
+   status.textContent='Предпросмотр. Ничего не сохранено.';
+ }catch(e){if(current===importAttempt)status.textContent=e instanceof SyntaxError?'Файл не похож на JSON RuleShift.':String(e.message);}
+}
+function commitKnowledgePreview(){
+ const rows=importPreview;if(role!=='editor'||!rows)return;
+ const seen=new Set(store.documents.filter(d=>d.sourceUrl&&d.sourceVersion).map(d=>d.sourceUrl+'\n'+d.sourceVersion));
+ const fresh=rows.filter(p=>!seen.has(p.sourceUrl+'\n'+p.sourceVersion));
+ if(!fresh.length){el('kb-status').textContent='Новых версий нет. Ничего не добавлено.';return;}
+ const ok=saveAction(s=>fresh.forEach(p=>s.documents.push({...p,id:uid(),createdAt:now()})),'knowledge_import',String(fresh.length));
+ if(!ok){el('kb-status').textContent='Импорт не сохранён. Проверьте хранилище и повторите.';return;}
+ resetKnowledgePreview();el('kb-file').value='';el('kb-status').textContent='В этом браузере добавлено страниц: '+fresh.length+'.';
+}
+function knowledgeMeta(d){
+ return d?.sourceUrl&&d.sourceVersion?'<p class="detail">Снимок Confluence · версия '+esc(d.sourceVersion)+'<br>'+esc(d.sourceUrl)+'</p>':'';
+}
+
 function initialize(){
+el('kb-file').addEventListener('change',onKnowledgeFile);el('kb-confirm').addEventListener('click',commitKnowledgePreview);el('kb-cancel').addEventListener('click',()=>{resetKnowledgePreview();el('kb-file').value='';el('kb-status').textContent='Импорт отменён.';});el('role').addEventListener('change',resetKnowledgePreview);
 initCaseUI(el('shift-overview'));
 el('shift-overview').addEventListener('submit',handlePassportSubmit);
 el('shift-overview').addEventListener('click',e=>{
