@@ -1,0 +1,29 @@
+<script>(function(){try{
+ const r={},q=s=>document.querySelector(s), count=()=>JSON.parse(localStorage.getItem('ruleshift_unified_dz3_rehearsal_v1')||'[]').length;
+ if(location.hash==='#reloaded'){
+  const before=JSON.parse(sessionStorage.getItem('ruleTestOnce'));
+  before.reloadCount=count()===2 && q('#queue-count').textContent.includes('2');
+  before.noAutoSubmission=q('#queue-dialog').open===false;
+  document.body.dataset.qa=JSON.stringify(before);return;
+ }
+ r.appealLink=q('#unified-start a[href="appeals.html"]').getAttribute('href')==='appeals.html';
+ r.dzLink=q('#unified-start a[href="dz3/Index.html"]').getAttribute('href')==='dz3/Index.html';
+ q('#analyze').click();r.cancelBlocks=!q('[data-queue-index]');
+ for(const [ix,code,oldV,newV] of [[0,'L','500 USD','300 USD'],[1,'K','48 часов','24 часа']]){
+  q('[data-queue-demo="'+code+'"]').click();q('#analyze').click();
+  r[code+'unconfirmed']=!q('[data-queue-index]');
+  const confirmedMember=[...document.querySelectorAll('.change-card .finding')].find(node=>node.textContent.includes(oldV));
+  confirmedMember.querySelector('[data-review][data-status="outdated"]').click();
+  q('[data-queue-index]').click();
+  const txt=q('#queue-preview').textContent;
+  r[code+'draft']=q('#queue-dialog').open&&txt.includes(oldV)&&txt.includes(newV);
+  q('#queue-failure').checked=true;q('#queue-save').click();
+  r[code+'failure']=count()===ix&&q('#queue-status').textContent.includes('не создана');
+  q('#queue-failure').checked=false;q('#queue-save').click();
+  r[code+'success']=count()===ix+1&&q('#queue-status').textContent.includes('ничего не отправлено');
+  q('#queue-save').click();r[code+'noDup']=count()===ix+1&&q('#queue-status').textContent.includes('Дубль не добавлен');
+  q('#queue-close').click();
+ }
+ sessionStorage.setItem('ruleTestOnce',JSON.stringify(r));location.hash='reloaded';location.reload();
+}catch(e){document.body.dataset.qa=e.stack;}
+})();</script>
