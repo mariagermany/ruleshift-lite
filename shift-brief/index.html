@@ -209,22 +209,104 @@ textarea{border-color:#bdcbc1;scroll-margin-top:16px}
       <div id="results-empty" class="empty-results"><div class="empty-icon">⌁</div><h2>Результата пока нет</h2><p>Сравните правила, чтобы открыть черновик памятки.</p></div>
       <section id="results" hidden><div class="result-top"><div><div class="eyebrow">02 / Результат последней проверки</div><h2 id="result-heading" tabindex="-1">Что изменилось</h2><p id="result-meta"></p></div></div><section id="shift-overview" aria-label="Изменения в регламенте"></section><dialog id="shift-draft" class="panel draft-sheet" aria-labelledby="shift-title" hidden><div id="draft-context" class="step-label"></div><h2 id="shift-title" tabindex="-1">Черновик для чата смены</h2><p class="detail" id="draft-guidance"></p><label for="shift-text">Сообщение команде</label><textarea id="shift-text" rows="8"></textarea><div class="button-row"><button type="button" class="btn primary" id="shift-copy">Скопировать текст</button><button type="button" class="btn secondary" id="shift-close">Закрыть черновик</button></div><p class="detail">Ничего не отправляется автоматически. Заявка редактору базы знаний здесь не создаётся.</p><p id="shift-status" role="status"></p></dialog><details class="run-summary"><summary>Сводка последней проверки</summary><section class="panel" aria-label="Итоги проверки"><div class="panel-title"><h2>Итоги проверки</h2><button id="download-report" type="button" class="btn secondary">Выгрузить CSV</button></div><div id="summary-cards" class="kpi-grid compact"></div></section></details><p class="method-note">Подсветка строится по тексту и числовым значениям. Это детерминированные правила, не LLM-вывод и не доказательство юридического противоречия. Решение принимает сотрудник.</p></section>
     </section>
-    <section id="view-documents" class="view" hidden><div class="heading"><div><div class="eyebrow">02 / Данные</div><h1>База инструкций</h1><p>Здесь хранятся документы, по которым выполняется проверка.</p></div><span class="pill">Хранение в браузере</span></div><section class="panel" aria-labelledby="kb-import-title">
-<h2 id="kb-import-title">Добавить локальный снимок Confluence</h2>
-<p>RuleShift не подключён к Confluence. Выберите разрешённый обезличенный файл в формате RuleShift JSON. Не загружайте конфиденциальные данные. Файл не отправляется по сети.</p>
-<p>После подтверждения текст и сведения об источнике останутся в хранилище этого браузера. Для корпоративного использования нужен одобренный организацией контур.</p>
-<div class="field"><label for="kb-file">Выбрать подготовленный JSON</label><input class="editor-only" id="kb-file" type="file" accept=".json,application/json"></div>
-<p id="kb-status" role="status"></p><div id="kb-preview" hidden><h3>Предпросмотр страниц</h3><ol id="kb-rows"></ol><div class="button-row"><button class="btn primary" id="kb-confirm" type="button" disabled>Сохранить снимок в этом браузере</button><button class="btn secondary" id="kb-cancel" type="button">Отменить</button></div></div></section>
+    <section id="view-documents" class="view" hidden><div class="heading"><div><div class="eyebrow">02 / Данные</div><h1>База инструкций</h1><p>Здесь хранятся документы, по которым выполняется проверка.</p></div><span class="pill">Хранение в браузере</span></div><section class="panel kb-manual-panel" aria-labelledby="kb-import-title">
+<style>
+.kb-manual-panel{--kb-ink:#17362a;--kb-muted:#4d6056;--kb-rule:#ccd8d0;--kb-paper:#f5faf7}
+.kb-manual-panel h2,.kb-manual-panel h3{color:var(--kb-ink)}
+.kb-manual-panel h3{margin:0 0 6px;font-size:15px}
+.kb-manual-panel .kb-help{font-size:13px;line-height:1.55;color:var(--kb-muted);margin:0 0 12px}
+.kb-manual-panel label:not(.kb-inline){display:block;font-size:14px;font-weight:650;color:var(--kb-ink);margin:0 0 5px}
+.kb-manual-panel .kb-field{min-width:0}
+.kb-manual-panel .kb-field input,.kb-manual-panel textarea{font-size:16px;min-height:44px}
+.kb-manual-panel textarea{min-height:112px}
+.kb-manual-panel .kb-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.kb-manual-panel .kb-wide{grid-column:1/-1}
+.kb-manual-panel .kb-disclosure{margin:12px 0;padding:0;border-block-start:1px solid var(--kb-rule)}
+.kb-manual-panel .kb-disclosure>summary{min-height:44px;padding:11px 0;font-size:14px;color:#245440;font-weight:700;cursor:pointer}
+.kb-manual-panel .kb-disclosure>summary span{display:block;font-weight:450;color:var(--kb-muted)}
+.kb-manual-panel .kb-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.kb-manual-panel .btn{min-height:44px;font-size:14px}
+.kb-manual-panel a:focus-visible,.kb-manual-panel summary:focus-visible,.kb-manual-panel button:focus-visible{outline:3px solid #16688f;outline-offset:3px}
+.kb-manual-panel #kb-preview{margin-top:14px;padding:14px;border:1px solid var(--kb-rule);border-radius:10px;background:var(--kb-paper);overflow-wrap:anywhere}
+.kb-manual-panel #kb-conflict:not([hidden]){margin:8px 0;padding:10px 12px;border:1px solid #b88b40;border-radius:8px;background:#fff7e6;color:#694515;font-size:14px}
+.kb-manual-panel #kb-rows,.kb-manual-panel #kb-version-list{min-width:0;overflow-wrap:anywhere}
+.kb-manual-panel #kb-version-list button{min-height:44px}
+.kb-manual-panel #kb-status:not(:empty){margin:8px 0;color:var(--kb-ink);font-weight:650}
+.kb-manual-panel [hidden]{display:none!important}
+@media(max-width:600px){.kb-manual-panel .kb-grid{grid-template-columns:minmax(0,1fr)}.kb-manual-panel .kb-actions .btn{width:100%}}
+</style>
+<h2 id="kb-import-title">Обновить инструкцию</h2>
+<p class="kb-help">Вставьте новый текст, проверьте его и сохраните версию. Рабочие системы не подключены. Не добавляйте клиентские данные.</p>
+<form id="kb-manual">
+  <div class="kb-field">
+    <label for="kb-text">Текст инструкции</label>
+    <textarea id="kb-text" rows="5" placeholder="Вставьте весь текст одним блоком" spellcheck="false"></textarea>
+  </div>
+  <details class="kb-disclosure" id="kb-details">
+    <summary>Название и источник<span>Добавьте данные для сверки. Дату и часовой пояс можно указать позже.</span></summary>
+    <div class="kb-grid">
+      <div class="kb-field">
+        <label for="kb-title">Название инструкции</label>
+        <input id="kb-title" type="text" maxlength="120">
+      </div>
+      <div class="kb-field">
+        <label for="kb-version">Номер или название версии</label>
+        <input id="kb-version" type="text" maxlength="80">
+      </div>
+      <div class="kb-field kb-wide">
+        <label for="kb-source-url">Ссылка на источник</label>
+        <input id="kb-source-url" type="url" inputmode="url" placeholder="https://">
+      </div>
+      <div class="kb-field">
+        <label for="kb-effective">Действует с</label>
+        <input id="kb-effective" type="datetime-local">
+      </div>
+      <div class="kb-field">
+        <label for="kb-zone">Часовой пояс</label>
+        <input id="kb-zone" type="text" placeholder="Например, +03:00 или UTC">
+      </div>
+      <div class="kb-field kb-wide">
+        <label for="kb-scope">К каким случаям относится</label>
+        <input id="kb-scope" type="text" maxlength="240" placeholder="Например, только новые заказы">
+      </div>
+    </div>
+  </details>
+  <div class="kb-actions"><button type="submit" class="btn primary editor-only" id="kb-check">Проверить текст</button></div>
+</form>
+<div id="kb-preview" hidden aria-labelledby="kb-preview-title" tabindex="-1">
+  <h3 id="kb-preview-title">Проверьте перед сохранением</h3>
+  <p class="kb-help" id="kb-preview-summary">Действующее правило не изменится, пока вы не выберете новую версию.</p>
+  <p id="kb-conflict" role="alert" hidden></p>
+  <div id="kb-rows"></div>
+  <div class="kb-actions">
+    <button type="button" class="btn primary editor-only" id="kb-confirm">Сохранить версию</button>
+    <button type="button" class="btn secondary" id="kb-cancel">Вернуться к тексту</button>
+  </div>
+</div>
+<p id="kb-status" role="status" aria-live="polite"></p>
+<details class="kb-disclosure">
+  <summary>Загрузить из файла</summary>
+  <div class="kb-field"><label for="kb-file">Файл с инструкциями</label><input type="file" id="kb-file" accept=".json,application/json"></div>
+</details>
+<section aria-labelledby="kb-versions-title">
+  <h3 id="kb-versions-title">Версии инструкций</h3>
+  <p class="kb-help">Чтобы заменить правило, выберите «Сделать действующей» у нужной версии. Если новое правило противоречит действующему с той же даты, приложение не заменит его. Сверьте источник и условия.</p>
+  <div id="kb-version-list"></div>
+</section>
+</section>
+
+
 <div class="panel"><div class="panel-title"><div><h2>Добавить инструкцию</h2><p>Сохранение проверяется повторным открытием страницы.</p></div></div><div class="field"><label for="doc-title">Название</label><input id="doc-title" placeholder="Например, FAQ по лимитам" maxlength="120"></div><div class="field"><label for="doc-body">Текст инструкции</label><textarea id="doc-body" rows="3" placeholder="Введите текст инструкции"></textarea></div><div class="form-foot"><div class="field"><label for="doc-origin">Тип записи</label><select id="doc-origin"><option value="demo">Учебная (вымышленная)</option><option value="deidentified">Обезличенная фактическая</option></select></div><button class="btn primary editor-only" id="add-document">Добавить и сохранить</button></div></div><div class="section-title"><h2>Документы <span id="documents-num"></span></h2><button class="btn secondary editor-only" id="restore-docs">Вернуть учебный набор</button></div><div id="documents-list" class="doc-list"></div></section>
     <section id="view-metrics" class="view" hidden><div class="heading"><div><div class="eyebrow">03 / Аналитика</div><h1>Метрики и события</h1><p>Метрики вычисляются из сохранённых запусков и решений пользователя, без придуманных значений.</p></div><span class="pill">Обновляются после действий</span></div><div id="metric-cards" class="kpi-grid"></div><div class="panel"><h2>Определения метрик</h2><div class="table-wrap"><table><thead><tr><th>Метрика</th><th>Как считаем</th><th>Источник</th></tr></thead><tbody><tr><td>Запуски анализа</td><td>Количество сохранённых запусков</td><td>runs[].id</td></tr><tr><td>Найденные старые значения</td><td>Число находок типа old_value в последнем запуске</td><td>runs[last].findings[]</td></tr><tr><td>Тематические совпадения</td><td>Число находок типа related в последнем запуске</td><td>runs[last].findings[]</td></tr><tr><td>Проверено сотрудником</td><td>Количество находок последнего запуска с решением «Устарело», «Связано, но менять не нужно» или «Отклонить»</td><td>runs[last].findings[].status</td></tr><tr><td>Охват проверки</td><td>Число просканированных документов / число документов на момент запуска × 100%</td><td>runs[last].scanned и .totalDocs</td></tr></tbody></table></div><div class="verify-row"><button class="btn secondary" id="verify-metrics">Сверить с записями</button><span id="audit-result"></span></div></div><div class="panel"><div class="panel-title"><div><h2>Журнал событий</h2><p>События записываются при успешном изменении данных.</p></div><button class="btn secondary" id="export-json">Экспорт данных JSON</button></div><div class="table-wrap"><table><thead><tr><th>Дата</th><th>Событие</th><th>Объект</th></tr></thead><tbody id="event-rows"></tbody></table></div></div></section>
-    <section id="view-about" class="view" hidden><div class="heading"><div><div class="eyebrow">04 / Методика</div><h1>Что умеет эта версия</h1><p>Границы решения и проверки — часть исследовательской добросовестности.</p></div></div><div class="panel about-grid"><div><h2>Сценарий</h2><p>Руководитель вносит старую и новую редакции правила и запускает анализ. Система сохраняет запуск, показывает точные старые значения в инструкциях, а также связанные документы. Сотрудник различает устаревшую инструкцию, актуальный материал по теме и ошибочную находку.</p><h2>Правило анализа</h2><p>Система сопоставляет строки редакций и игнорирует перемещение неизменных строк. Старое число с той же единицей и общие слова должны встретиться в одном фрагменте, чтобы подсветить потенциальный конфликт. Совпадение по теме без старого значения помечается как «проверить вручную».</p><h2>Ограничения</h2><p>На этом экране очередь учебная и хранится в браузере. <strong>Интеграция ДЗ №3 с Google Sheets сохранена отдельно</strong> и работает при запуске через настроенный Apps Script. Этот экран не записывает в Google Sheets и пока не подключён к Confluence. RuleShift не меняет инструкции автоматически и не синхронизирует данные между пользователями. Режим наблюдателя не заменяет вход с рабочими правами. Поиск в этой сборке работает по словам и значениям, без языковой модели. Разрешённый обезличенный снимок можно добавить вручную в разделе «База инструкций». Предпросмотр не сохраняет данные.</p></div><div><h2>Проверка отказов</h2><p>Включите симуляцию недоступного хранилища и попробуйте сохранить анализ или документ. Запись не должна появиться, а ошибка должна быть понятной.</p><label class="switch-row"><input id="simulate-failure" type="checkbox"> Симулировать сбой сохранения</label><p class="small-muted">Тестовый переключатель работает только в текущей вкладке.</p><h2>Данные</h2><p>Все пять стартовых инструкций вымышлены. JSON содержит снимок проверенного корпуса для каждого нового запуска. CSV связывает подсказку алгоритма и решение сотрудника с конкретным изменением. Храните выгрузки так же аккуратно, как исходные данные. Фактические записи загружаются только самим пользователем и должны быть обезличены. Использование конфиденциальных материалов запрещено для публичной демоверсии.</p><div class="button-row"><button class="btn secondary editor-only" id="import-trigger">Импорт JSON</button><input id="import-json" type="file" accept="application/json,.json" hidden><button class="btn danger editor-only" id="reset-data">Сбросить учебное хранилище</button></div></div></div></section>
+    <section id="view-about" class="view" hidden><div class="heading"><div><div class="eyebrow">04 / Методика</div><h1>Что умеет эта версия</h1><p>Границы решения и проверки — часть исследовательской добросовестности.</p></div></div><div class="panel about-grid"><div><h2>Сценарий</h2><p>Руководитель вносит старую и новую редакции правила и запускает анализ. Система сохраняет запуск, показывает точные старые значения в инструкциях, а также связанные документы. Сотрудник различает устаревшую инструкцию, актуальный материал по теме и ошибочную находку.</p><h2>Правило анализа</h2><p>Система сопоставляет строки редакций и игнорирует перемещение неизменных строк. Старое число с той же единицей и общие слова должны встретиться в одном фрагменте, чтобы подсветить потенциальный конфликт. Совпадение по теме без старого значения помечается как «проверить вручную».</p><h2>Ограничения</h2><p>На этом экране очередь учебная и хранится в браузере. <strong>Интеграция ДЗ №3 с Google Sheets сохранена отдельно</strong> и работает при запуске через настроенный Apps Script. Этот экран не записывает в Google Sheets и пока не подключён к Confluence. RuleShift не меняет инструкции автоматически и не синхронизирует данные между пользователями. Новая версия снимка сначала сохраняется отдельно. Только отдельно активированная редакция участвует в новых проверках. Режим наблюдателя не заменяет вход с рабочими правами. Поиск в этой сборке работает по словам и значениям, без языковой модели. Разрешённый обезличенный снимок можно добавить вручную в разделе «База инструкций». Предпросмотр не сохраняет данные. У этой сборки отдельное хранилище. Ранее сохранённые данные не переносятся без ручного импорта резервной копии.</p></div><div><h2>Проверка отказов</h2><p>Включите симуляцию недоступного хранилища и попробуйте сохранить анализ или документ. Запись не должна появиться, а ошибка должна быть понятной.</p><label class="switch-row"><input id="simulate-failure" type="checkbox"> Симулировать сбой сохранения</label><p class="small-muted">Тестовый переключатель работает только в текущей вкладке.</p><h2>Данные</h2><p>Все пять стартовых инструкций вымышлены. JSON содержит снимок проверенного корпуса для каждого нового запуска. CSV связывает подсказку алгоритма и решение сотрудника с конкретным изменением. Храните выгрузки так же аккуратно, как исходные данные. Фактические записи загружаются только самим пользователем и должны быть обезличены. Использование конфиденциальных материалов запрещено для публичной демоверсии.</p><div class="button-row"><button class="btn secondary editor-only" id="import-trigger">Импорт JSON</button><input id="import-json" type="file" accept="application/json,.json" hidden><button class="btn danger editor-only" id="reset-data">Сбросить учебное хранилище</button></div></div></div></section>
     <footer>RuleShift · Прототип для индивидуального проекта ВШЭ · Учебные данные</footer>
   </main>
 </div>
+<script src="kb-versions.js"></script>
 <script>
 /* RuleShift Lite MVP. No libraries, no external requests; transparent deterministic text matching. */
 (()=>{'use strict';
-const KEY='ruleshift_shift_preview_v1';
+const KEY='ruleshift_kb_lifecycle_preview_v1';
 const METHOD='contextual-lexical-v2';
 const EXAMPLE_OLD='Самостоятельная отмена оплаченного заказа доступна в течение 60 минут после оплаты.\nСтатус доставки проверяйте в разделе «Мои заказы».';
 const EXAMPLE_NEW='Самостоятельная отмена оплаченного заказа доступна в течение 30 минут после оплаты.\nСтатус доставки проверяйте в разделе «Мои заказы».';
@@ -324,8 +406,8 @@ function analyzeDocuments(before,after,docs){
  }
  return {changes,findings:out};
 }
-function renderAll(){el('doc-count').textContent=`${store.documents.length} инструкций в базе`;el('documents-num').textContent='('+store.documents.length+')';const viewer=role==='viewer';document.querySelectorAll('.editor-only').forEach(e=>e.disabled=viewer);el('old-policy').readOnly=viewer;el('new-policy').readOnly=viewer;el('data-type').disabled=viewer;el('doc-title').readOnly=viewer;el('doc-body').readOnly=viewer;el('doc-origin').disabled=viewer;renderDocs();renderResults();renderMetrics();}
-function renderDocs(){el('documents-list').innerHTML=store.documents.map(d=>`<div class="doc-item"><div><h3>${esc(d.title)}</h3><span class="tag ${d.origin==='demo'?'demo':'real'}">${d.origin==='demo'?'Учебная запись':'Обезличенная фактическая'}</span><p>${esc(d.body)}</p>${knowledgeMeta(d)}</div><button class="btn danger editor-only" data-delete="${esc(d.id)}" ${role==='viewer'?'disabled':''}>Удалить</button></div>`).join('')||'<div class="empty-results">В базе пока нет документов.</div>';}
+function renderAll(){renderKnowledgeVersions();el('doc-count').textContent=`${store.documents.length} инструкций в базе`;el('documents-num').textContent='('+store.documents.length+')';const viewer=role==='viewer';document.querySelectorAll('.editor-only').forEach(e=>e.disabled=viewer);el('old-policy').readOnly=viewer;el('new-policy').readOnly=viewer;el('data-type').disabled=viewer;el('doc-title').readOnly=viewer;el('doc-body').readOnly=viewer;el('doc-origin').disabled=viewer;renderDocs();renderResults();renderMetrics();}
+function renderDocs(){el('documents-list').innerHTML=store.documents.map(d=>`<div class="doc-item"><div><h3>${esc(d.title)}</h3><span class="tag ${d.origin==='demo'?'demo':'real'}">${d.origin==='demo'?'Учебная запись':'Обезличенная фактическая'}</span><p>${esc(d.body)}</p>${knowledgeMeta(d)}</div><button class="btn danger editor-only" data-delete="${esc(d.id)}" ${role==='viewer'||d.kbLifecycle?'disabled':''}>Удалить</button></div>`).join('')||'<div class="empty-results">В базе пока нет документов.</div>';}
 function latest(){return store.runs[0]||null;}
 const kpi=(title,n,sub)=>`<div class="kpi"><div class="kpi-label">${esc(title)}</div><strong>${esc(n)}</strong><p>${esc(sub)}</p></div>`;
 function renderResults(){const run=latest();el('results').hidden=!run;el('results-empty').hidden=!!run;renderShift(run);if(!run)return;const old=run.findings.filter(f=>f.kind==='old_value').length;const related=run.findings.filter(f=>f.kind==='related').length;const reviewed=run.findings.filter(f=>!['pending','confirmed'].includes(f.status)).length;el('result-meta').textContent=`Запуск ${date(run.at)} · ${run.scanned} документов · ${run.origin==='demo'?'учебные данные':'обезличенные фактические'}`;el('summary-cards').innerHTML=kpi('Возможные конфликты',old,'Есть цитата со старым значением')+kpi('Тематические совпадения',related,'Нужна ручная проверка')+kpi('Решения сотрудника',reviewed,'Устарело, актуально или отклонено');
@@ -347,7 +429,7 @@ function sameLatestAnalysis(run,old,updated,origin,docs){
 function submitAnalysis(){const old=el('old-policy').value.trim(),updated=el('new-policy').value.trim();if(!old||!updated){notice('Заполните обе редакции правила. Пустой ввод не сохраняется.','error');return;}if(normalize(old)===normalize(updated)){notice('Редакции одинаковые. Укажите действительное изменение, чтобы провести проверку.','error');return;}if(!store.documents.length){notice('Сначала добавьте хотя бы одну инструкцию в базу.','error');return;}if(role!=='editor'){notice('Наблюдатель не может запускать анализ.','error');return;}
  const origin=el('data-type').value;
  if(sameLatestAnalysis(latest(),old,updated,origin,store.documents)){notice('Эти редакции уже проверены на той же базе. Новый запуск не создан; прежние решения сохранены.');return;}
- const calc=analyzeDocuments(old,updated,store.documents);if(!calc.changes.length){notice('Изменился порядок или формат, но не сами строки. Анализ не сохранён.','warning');return;}const id=uid();const run={id,at:now(),method:METHOD,oldPolicy:old,newPolicy:updated,origin,corpus:store.documents.map(({id,title,body,origin,sourceName,sourceVersion,sourceUrl})=>({id,title,body,origin,sourceName,sourceVersion,sourceUrl})),scanned:store.documents.length,totalDocs:store.documents.length,changes:calc.changes,findings:calc.findings};const succeeded=saveAction(s=>{s.runs.unshift(run);},'analysis_completed',id);if(succeeded){notice(`Анализ сохранён: ${calc.findings.length} совпадений для проверки. Результаты останутся после перезагрузки.`);el('result-heading').focus({preventScroll:true});el('results').scrollIntoView({block:'start',behavior:'instant'});}}
+ const calc=analyzeDocuments(old,updated,store.documents);if(!calc.changes.length){notice('Изменился порядок или формат, но не сами строки. Анализ не сохранён.','warning');return;}const id=uid();const run={id,at:now(),method:METHOD,oldPolicy:old,newPolicy:updated,origin,corpus:store.documents.map(({id,title,body,origin,sourceName,sourceVersion,sourceUrl,sourceEffectiveFrom,scope})=>({id,title,body,origin,sourceName,sourceVersion,sourceUrl,sourceEffectiveFrom,scope})),scanned:store.documents.length,totalDocs:store.documents.length,changes:calc.changes,findings:calc.findings};const succeeded=saveAction(s=>{s.runs.unshift(run);},'analysis_completed',id);if(succeeded){notice(`Анализ сохранён: ${calc.findings.length} совпадений для проверки. Результаты останутся после перезагрузки.`);el('result-heading').focus({preventScroll:true});el('results').scrollIntoView({block:'start',behavior:'instant'});}}
 function addDocument(){const title=el('doc-title').value.trim(),body=el('doc-body').value.trim();if(!title||!body){notice('Название и текст инструкции обязательны. Пустая запись не создана.','error');return;}if(!window.confirm('Добавить инструкцию и сохранить её в браузере?'))return;const id=uid();if(saveAction(s=>s.documents.push({id,title,body,origin:el('doc-origin').value,createdAt:now()}),'document_created',id)){el('doc-title').value='';el('doc-body').value='';notice('Инструкция сохранена. Для проверки устойчивости обновите страницу.');}}
 function review(id,status){if(!['outdated','related_reviewed','dismissed'].includes(status))return;if(saveAction(s=>{const f=s.runs[0]?.findings.find(f=>f.id===id);if(!f)throw Error('Не найдена запись для изменения.');f.status=status;f.reviewedAt=now();},'finding_reviewed',id)){notice('Решение записано в журнал событий.');}}
 function exportFile(content,filename,mime){const blob=new Blob([content],{type:mime});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);}
@@ -360,6 +442,7 @@ function validateBackup(obj){
  const nonempty=s=>isText(s)&&s.trim().length>0;
  const unique=rows=>new Set(rows.map(row=>row.id)).size===rows.length;
  if(!obj||obj.version!==1||!['documents','events','runs'].every(k=>Array.isArray(obj[k])))throw Error('Неподходящая схема.');
+ if(obj.kbVersions!==undefined&&(!Array.isArray(obj.kbVersions)||obj.kbVersions.some(r=>!r||!['pending','active','archived'].includes(r.status)||!['key','title','text','version','sourceUrl','effectiveFrom','scope'].every(k=>isText(r[k])))))throw Error('Ошибочные версии базы знаний.');
  if(!obj.documents.every(d=>d&&nonempty(d.id)&&nonempty(d.title)&&nonempty(d.body)&&origin(d.origin))||!unique(obj.documents))throw Error('Ошибочные документы.');
  if(!obj.events.every(e=>e&&nonempty(e.id)&&nonempty(e.type)&&isText(e.entityId)&&validDate(e.at))||!unique(obj.events))throw Error('Ошибочные события.');
  for(const run of obj.runs){
@@ -629,7 +712,7 @@ async function copyDraft(){
  catch {input.focus();input.select();}
  status.textContent=copied?'Скопировано. Вставьте сообщение в чат смены сами.':'Текст выделен. Нажмите Ctrl+C или выберите «Скопировать».';
 }
-const rehearsalKey = 'ruleshift_unified_dz3_rehearsal_v1';
+const rehearsalKey = 'ruleshift_kb_lifecycle_dz3_rehearsal_v1';
 const rehearsalFixtures = Object.freeze({
  L:{title:'FAQ: лимиты вывода',before:'500 USD',after:'300 USD',old:'Лимит вывода составляет 500 USD за операцию.',updated:'Лимит вывода составляет 300 USD за операцию.'},
  K:{title:'Скрипт поддержки: проверка KYC',before:'48 часов',after:'24 часа',old:'Проверка KYC занимает 48 часов после подачи документов.',updated:'Проверка KYC занимает 24 часа после подачи документов.'}
@@ -711,59 +794,115 @@ function parseKnowledgeFile(raw){
  const data=JSON.parse(raw);
  if(!data||data.format!=='ruleshift-kb-v1'||!Array.isArray(data.pages)||!data.pages.length||data.pages.length>importMaxRows)throw Error('Нужен JSON RuleShift с 1–30 страницами.');
  if(Object.keys(data).some(k=>!['format','pages'].includes(k)))throw Error('В файле есть неизвестные поля.');
- const seen=new Set();
- const rows=data.pages.map((p,i)=>{
-   if(!p||Object.keys(p).some(k=>!['title','text','version','sourceUrl'].includes(k)))throw Error('Неизвестное поле у страницы '+(i+1)+'.');
-   const limits={title:120,text:16000,version:80,sourceUrl:2048};
-   for(const [k,max] of Object.entries(limits))if(typeof p[k]!=='string'||!p[k].trim()||p[k].length>max||p[k].includes('\u0000'))throw Error('Проверьте поля страницы '+(i+1)+'.');
-   let url;try{url=new URL(p.sourceUrl);}catch{throw Error('Неверная ссылка у страницы '+(i+1)+'.');}
-   if(url.protocol!=='https:'||url.username||url.password||url.search||url.hash)throw Error('Нужна ссылка HTTPS без логина, параметров и фрагмента.');
-   const sourceUrl=url.href, version=p.version.trim(), key=sourceUrl+'\n'+version;
-   if(seen.has(key))throw Error('Одна и та же версия страницы встречается больше одного раза.');
-   seen.add(key);
-   return {title:p.title.trim(),body:p.text.trim(),sourceName:'Confluence, локальный снимок',sourceVersion:version,sourceUrl,origin:'deidentified'};
- });
- return rows;
+ for(const page of data.pages){
+   if(!page||Object.keys(page).some(k=>!['title','text','version','sourceUrl','effectiveFrom','scope'].includes(k)))throw Error('Проверьте структуру записи.');
+   if(Object.values(page).some(v=>typeof v!=='string'||v.includes('\0')))throw Error('Все поля должны быть обычным текстом.');
+ }
+ return data.pages;
+}
+function kbVersions(state=store){
+ return Array.isArray(state.kbVersions)?state.kbVersions:[];
 }
 function resetKnowledgePreview(){
  importAttempt++;importPreview=null;el('kb-confirm').disabled=true;
  el('kb-rows').replaceChildren();el('kb-preview').hidden=true;
 }
+function reviewKnowledgePages(pages){
+ let simulated=kbVersions().slice();
+ for(const legacy of store.documents.filter(d=>d.sourceUrl&&d.sourceVersion&&!d.kbLifecycle)){
+   const key=JSON.stringify([legacy.sourceUrl,legacy.sourceVersion]);
+   if(!simulated.some(r=>r.key===key))simulated.push({key,title:legacy.title,text:legacy.body,version:legacy.sourceVersion,sourceUrl:legacy.sourceUrl,effectiveFrom:legacy.sourceEffectiveFrom||'',scope:legacy.scope||'',status:'archived'});
+ }
+ const decisions=[];
+ for(const page of pages){
+   const result=window.RuleShiftKB.apply(simulated,page);
+   decisions.push(result.status);
+   if(result.status==='new')simulated=result.state;
+ }
+ return {simulated,decisions};
+}
+function showKnowledgePreview(pages){
+ const {decisions}=reviewKnowledgePages(pages);
+ importPreview=pages;
+ pages.forEach((p,i)=>{
+   const li=document.createElement('article');
+   const title=document.createElement('strong'), meta=document.createElement('p'), sample=document.createElement('p');
+   title.textContent=p.title;
+   meta.textContent='Версия '+p.version+' · '+p.sourceUrl+' · '+(p.effectiveFrom||'Дата неизвестна')+(p.scope?' · '+p.scope:'');
+   sample.textContent=String(p.text||'').slice(0,220);
+   const decision=document.createElement('p');
+   decision.textContent={new:'Новая версия. После сохранения будет ждать активации.',duplicate:'Такая версия уже сохранена.',conflict:'Конфликт версии или недопустимые поля. Текст не заменён.'}[decisions[i]];
+   li.append(title,meta,sample,decision);el('kb-rows').append(li);
+ });
+ el('kb-preview').hidden=false;
+ el('kb-confirm').disabled=decisions.includes('conflict')||!decisions.includes('new');
+ el('kb-status').textContent=decisions.includes('conflict')?'Проверьте поля и номер версии. Ничего не сохранено.':'Предпросмотр. Ничего не сохранено.';
+}
+function onManualKnowledge(e){
+ e.preventDefault();if(role!=='editor')return;
+ resetKnowledgePreview();
+ const effective=el('kb-effective').value, zone=el('kb-zone').value.trim().toUpperCase().replace(/^UTC(?=.)/,'');
+ if(Boolean(effective)!==Boolean(zone)){el('kb-status').textContent='Укажите дату и часовой пояс вместе или оставьте оба поля пустыми.';return;}
+ const page={title:el('kb-title').value.trim(),text:el('kb-text').value.trim(),version:el('kb-version').value.trim(),sourceUrl:el('kb-source-url').value.trim(),effectiveFrom:effective?effective+(zone==='UTC'?'Z':zone):'',scope:el('kb-scope').value.trim()};
+ if(Object.values(page).some(v=>v.includes('\0'))){el('kb-status').textContent='Удалите непечатаемые символы из инструкции.';return;}
+ showKnowledgePreview([page]);
+}
 async function onKnowledgeFile(){
  resetKnowledgePreview();
- const current=importAttempt;const file=el('kb-file').files[0];const status=el('kb-status');
+ const current=importAttempt,file=el('kb-file').files[0],status=el('kb-status');
  if(!file){status.textContent='Файл не выбран.';return;}
  if(!/\.json$/i.test(file.name)||!file.size||file.size>importMaxBytes){status.textContent='Выберите JSON до 512 КБ.';return;}
  try{
-   const rows=parseKnowledgeFile(await file.text());
-   if(current!==importAttempt||role!=='editor')return;
-   importPreview=rows;
-   const target=el('kb-rows');
-   rows.forEach(p=>{
-     const li=document.createElement('li'), title=document.createElement('strong'), meta=document.createElement('p'), sample=document.createElement('p');
-     title.textContent=p.title;meta.textContent='Версия '+p.sourceVersion+' · '+p.sourceUrl;sample.textContent=p.body.slice(0,220);
-     li.append(title,meta,sample);target.append(li);
-   });
-   el('kb-preview').hidden=false;
-   el('kb-confirm').disabled=false;
-   status.textContent='Предпросмотр. Ничего не сохранено.';
+   const pages=parseKnowledgeFile(await file.text());
+   if(current===importAttempt&&role==='editor')showKnowledgePreview(pages);
  }catch(e){if(current===importAttempt)status.textContent=e instanceof SyntaxError?'Файл не похож на JSON RuleShift.':String(e.message);}
 }
 function commitKnowledgePreview(){
- const rows=importPreview;if(role!=='editor'||!rows)return;
- const seen=new Set(store.documents.filter(d=>d.sourceUrl&&d.sourceVersion).map(d=>d.sourceUrl+'\n'+d.sourceVersion));
- const fresh=rows.filter(p=>!seen.has(p.sourceUrl+'\n'+p.sourceVersion));
- if(!fresh.length){el('kb-status').textContent='Новых версий нет. Ничего не добавлено.';return;}
- const ok=saveAction(s=>fresh.forEach(p=>s.documents.push({...p,id:uid(),createdAt:now()})),'knowledge_import',String(fresh.length));
- if(!ok){el('kb-status').textContent='Импорт не сохранён. Проверьте хранилище и повторите.';return;}
- resetKnowledgePreview();el('kb-file').value='';el('kb-status').textContent='В этом браузере добавлено страниц: '+fresh.length+'.';
+ const pages=importPreview;if(role!=='editor'||!pages)return;
+ const result=reviewKnowledgePages(pages);
+ if(result.decisions.includes('conflict')||!result.decisions.includes('new')){el('kb-status').textContent='Сохранение остановлено. Повторите предпросмотр.';return;}
+ const count=result.decisions.filter(d=>d==='new').length;
+ if(!saveAction(s=>{s.kbVersions=result.simulated;},'knowledge_version_saved',String(count))){el('kb-status').textContent='Версия не сохранена.';return;}
+ resetKnowledgePreview();el('kb-file').value='';el('kb-status').textContent='Сохранено локально версий: '+count+'. Они не участвуют в анализе до активации.';
+}
+function renderKnowledgeVersions(){
+ const list=el('kb-version-list');
+ list.replaceChildren();
+ for(const r of kbVersions()){
+   const item=document.createElement('article'), line=document.createElement('p');
+   line.textContent=r.title+' · версия '+r.version+' · '+({pending:'Ожидает активации',active:'Действует',archived:'В архиве'}[r.status]||'Нужно уточнить')+' · '+(r.effectiveFrom||'Дата неизвестна')+(r.effectiveTo?' → '+r.effectiveTo:'');
+   item.append(line);
+   if(r.status==='pending'&&r.effectiveFrom){
+     const button=document.createElement('button');
+     button.type='button';button.className='btn secondary';button.textContent='Сделать действующей';button.dataset.kbActive=r.key;button.disabled=role!=='editor';item.append(button);
+   }
+   list.append(item);
+ }
+ if(!list.children.length){const item=document.createElement('article');item.textContent='Версии пока не сохранены.';list.append(item);}
+}
+function activateKnowledgeVersion(key){
+ if(role!=='editor')return;
+ const result=window.RuleShiftKB.activate(kbVersions(),key);
+ if(result.status!=='activated'){el('kb-status').textContent='Нельзя активировать версию. Проверьте дату вступления и порядок редакций.';return;}
+ const source=result.state.find(r=>r.key===key);
+ const ok=saveAction(s=>{
+   const history=result.state.slice();
+   for(const legacy of s.documents.filter(d=>d.sourceUrl===source.sourceUrl)){
+     const key=JSON.stringify([legacy.sourceUrl,legacy.sourceVersion]);
+     if(legacy.sourceVersion&&!history.some(r=>r.key===key))history.push({key,title:legacy.title,text:legacy.body,version:legacy.sourceVersion,sourceUrl:legacy.sourceUrl,effectiveFrom:legacy.sourceEffectiveFrom||'',scope:legacy.scope||'',status:'archived'});
+   }
+   s.kbVersions=history;
+   s.documents=s.documents.filter(d=>d.sourceUrl!==source.sourceUrl);
+   s.documents.push({id:uid(),title:source.title,body:source.text,sourceName:'Confluence, локальный снимок',sourceVersion:source.version,sourceUrl:source.sourceUrl,sourceEffectiveFrom:source.effectiveFrom,scope:source.scope,kbLifecycle:true,origin:'deidentified',createdAt:now()});
+ },'knowledge_version_activated',String(source.version));
+ if(ok)el('kb-status').textContent='Действующая версия обновлена. Предыдущие результаты анализа не изменились.';
 }
 function knowledgeMeta(d){
- return d?.sourceUrl&&d.sourceVersion?'<p class="detail">Снимок Confluence · версия '+esc(d.sourceVersion)+'<br>'+esc(d.sourceUrl)+'</p>':'';
+ return d?.sourceUrl&&d.sourceVersion?'<p class="detail">Снимок Confluence · версия '+esc(d.sourceVersion)+(d.sourceEffectiveFrom?' · действует с '+esc(d.sourceEffectiveFrom):'')+(d.scope?' · '+esc(d.scope):'')+'<br>'+esc(d.sourceUrl)+'</p>':'';
 }
 
 function initialize(){
-el('kb-file').addEventListener('change',onKnowledgeFile);el('kb-confirm').addEventListener('click',commitKnowledgePreview);el('kb-cancel').addEventListener('click',()=>{resetKnowledgePreview();el('kb-file').value='';el('kb-status').textContent='Импорт отменён.';});el('role').addEventListener('change',resetKnowledgePreview);
+el('kb-manual').addEventListener('submit',onManualKnowledge);el('kb-manual').addEventListener('input',resetKnowledgePreview);el('kb-version-list').addEventListener('click',e=>{const b=e.target.closest('[data-kb-active]');if(b&&!b.disabled)activateKnowledgeVersion(b.dataset.kbActive);});el('kb-file').addEventListener('change',onKnowledgeFile);el('kb-confirm').addEventListener('click',commitKnowledgePreview);el('kb-cancel').addEventListener('click',()=>{resetKnowledgePreview();el('kb-file').value='';el('kb-status').textContent='Импорт отменён.';});el('role').addEventListener('change',resetKnowledgePreview);
 initCaseUI(el('shift-overview'));
 el('shift-overview').addEventListener('submit',handlePassportSubmit);
 el('shift-overview').addEventListener('click',e=>{
@@ -773,7 +912,7 @@ el('shift-overview').addEventListener('click',e=>{
  if(savePassport(index,{...PASSPORT_DEMO},true)){const node=el('passport-'+index);node.parentElement.open=true;node.focus({preventScroll:true});notice('Вымышленные условия сохранены. Теперь можно открыть памятку.');}
 });
 
-el('shift-overview').addEventListener('click' ,e=>{const b=e.target.closest('[data-shift]');if(b&&!b.disabled)openDraft(Number(b.dataset.shift));});el('shift-copy').addEventListener('click',copyDraft);el('shift-close').addEventListener('click',()=>closeDraft(true));el('shift-draft').addEventListener('cancel',event=>{event.preventDefault();closeDraft(true);});el('old-policy').value=EXAMPLE_OLD;el('new-policy').value=EXAMPLE_NEW;document.querySelectorAll('.nav-btn').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));el('role').addEventListener('change',e=>{role=e.target.value;renderAll();notice(role==='viewer'?'Режим наблюдателя: редактирование отключено в интерфейсе. Это не серверная авторизация.':'Режим редактора: можно сохранять данные.','warning');});el('analyze').addEventListener('click',submitAnalysis);el('restore-example').addEventListener('click',()=>{if(role!=='editor')return;el('old-policy').value=EXAMPLE_OLD;el('new-policy').value=EXAMPLE_NEW;notice('Учебный пример подставлен в форму; пока ничего не сохранено.');});el('add-document').addEventListener('click',addDocument);el('documents-list').addEventListener('click',e=>{const b=e.target.closest('[data-delete]');if(!b||role!=='editor')return;const id=b.dataset.delete;if(!confirm('Удалить документ из базы? Сохранённые отчёты останутся неизменными.'))return;if(saveAction(s=>{s.documents=s.documents.filter(d=>d.id!==id);},'document_deleted',id))notice('Документ удалён из текущей базы.');});el('shift-overview').addEventListener('click',e=>{const b=e.target.closest('[data-review]');if(!b||role!=='editor'||b.disabled)return;const {review:id,status}=b.dataset;review(id,status);const buttons=el('shift-overview').querySelectorAll('[data-review]');Array.from(buttons).find(x=>x.dataset.review===id&&x.dataset.status===status)?.focus({preventScroll:true});});el('download-report').addEventListener('click',exportCSV);el('verify-metrics').addEventListener('click',verify);el('export-json').addEventListener('click',()=>{exportFile(JSON.stringify(store,null,2),'ruleshift-data.json','application/json');notice('JSON с исходными записями выгружен.');});el('simulate-failure').addEventListener('change',e=>{failMode=e.target.checked;notice(failMode?'Включена имитация сбоя: новые записи будут отклоняться.':'Имитация сбоя выключена.','warning');});el('reset-data').addEventListener('click',()=>{if(role!=='editor'||!confirm('Удалить все созданные записи и вернуться к исходным учебным данным?'))return;try{persist(seed());renderAll();notice('Учебная база восстановлена.');}catch(e){notice(e.message,'error');}});el('restore-docs').addEventListener('click',()=>{if(role!=='editor'||!confirm('Вернуть пять демонстрационных инструкций? Остальные документы сохранятся.'))return;if(saveAction(s=>{for(const d of seed().documents){if(!s.documents.some(x=>x.id===d.id))s.documents.push(d)}},'demo_docs_restored','seed'))notice('Стартовый набор восстановлен.');});el('import-trigger').addEventListener('click',()=>el('import-json').click());el('import-json').addEventListener('change',e=>{const file=e.target.files?.[0];if(file)importJSON(file);e.target.value='';});renderAll();setView('analysis');rehearsalCount();}
+el('shift-overview').addEventListener('click' ,e=>{const b=e.target.closest('[data-shift]');if(b&&!b.disabled)openDraft(Number(b.dataset.shift));});el('shift-copy').addEventListener('click',copyDraft);el('shift-close').addEventListener('click',()=>closeDraft(true));el('shift-draft').addEventListener('cancel',event=>{event.preventDefault();closeDraft(true);});el('old-policy').value=EXAMPLE_OLD;el('new-policy').value=EXAMPLE_NEW;document.querySelectorAll('.nav-btn').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));el('role').addEventListener('change',e=>{role=e.target.value;renderAll();notice(role==='viewer'?'Режим наблюдателя: редактирование отключено в интерфейсе. Это не серверная авторизация.':'Режим редактора: можно сохранять данные.','warning');});el('analyze').addEventListener('click',submitAnalysis);el('restore-example').addEventListener('click',()=>{if(role!=='editor')return;el('old-policy').value=EXAMPLE_OLD;el('new-policy').value=EXAMPLE_NEW;notice('Учебный пример подставлен в форму; пока ничего не сохранено.');});el('add-document').addEventListener('click',addDocument);el('documents-list').addEventListener('click',e=>{const b=e.target.closest('[data-delete]');if(!b||role!=='editor')return;const id=b.dataset.delete;if(store.documents.some(d=>d.id===id&&d.kbLifecycle))return;if(!confirm('Удалить документ из базы? Сохранённые отчёты останутся неизменными.'))return;if(saveAction(s=>{s.documents=s.documents.filter(d=>d.id!==id);},'document_deleted',id))notice('Документ удалён из текущей базы.');});el('shift-overview').addEventListener('click',e=>{const b=e.target.closest('[data-review]');if(!b||role!=='editor'||b.disabled)return;const {review:id,status}=b.dataset;review(id,status);const buttons=el('shift-overview').querySelectorAll('[data-review]');Array.from(buttons).find(x=>x.dataset.review===id&&x.dataset.status===status)?.focus({preventScroll:true});});el('download-report').addEventListener('click',exportCSV);el('verify-metrics').addEventListener('click',verify);el('export-json').addEventListener('click',()=>{exportFile(JSON.stringify(store,null,2),'ruleshift-data.json','application/json');notice('JSON с исходными записями выгружен.');});el('simulate-failure').addEventListener('change',e=>{failMode=e.target.checked;notice(failMode?'Включена имитация сбоя: новые записи будут отклоняться.':'Имитация сбоя выключена.','warning');});el('reset-data').addEventListener('click',()=>{if(role!=='editor'||!confirm('Удалить все созданные записи и вернуться к исходным учебным данным?'))return;try{persist(seed());renderAll();notice('Учебная база восстановлена.');}catch(e){notice(e.message,'error');}});el('restore-docs').addEventListener('click',()=>{if(role!=='editor'||!confirm('Вернуть пять демонстрационных инструкций? Остальные документы сохранятся.'))return;if(saveAction(s=>{for(const d of seed().documents){if(!s.documents.some(x=>x.id===d.id))s.documents.push(d)}},'demo_docs_restored','seed'))notice('Стартовый набор восстановлен.');});el('import-trigger').addEventListener('click',()=>el('import-json').click());el('import-json').addEventListener('change',e=>{const file=e.target.files?.[0];if(file)importJSON(file);e.target.value='';});renderAll();setView('analysis');rehearsalCount();}
 initialize();
 })();
 
