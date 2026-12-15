@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Апелляции QA · RuleShift</title>
+<link rel="stylesheet" href="appeal-ui.css">
+<script defer src="appeal-engine.js"></script>
+<script defer src="appeal-ui.js"></script>
+</head>
+<body>
+<header><nav aria-label="Разделы RuleShift"><a href="index.html">RuleShift</a><span aria-current="page">Апелляции QA</span></nav></header>
+<main>
+<div class="eyebrow">Учебный прототип</div>
+<h1>Проверить снижение за приветствие</h1>
+<p class="intro">Сверьте факты из одного чата с учебным правилом. Если есть основание для пересмотра, скопируйте черновик в Excel после ручной проверки.</p>
+<p class="callout">Только вымышленные данные. Не вставляйте реальные имена, ссылки или переписку. Форма не сохраняет и не отправляет данные.</p>
+<form id="appeal-form" autocomplete="off">
+<section class="panel" aria-labelledby="case-title">
+<h2 id="case-title">1. Факты из чата</h2>
+<div class="examples" aria-label="Вымышленные примеры">
+<button type="button" data-example="short">Апелляция возможна</button>
+<button type="button" data-example="long">Приветствие нужно</button>
+<button type="button" data-example="review">Нужно уточнение</button>
+</div>
+<p class="hint" id="zone-help">Введите дату и время с часовым поясом. Например, 2026-12-15T10:30+03:00.</p>
+<div class="grid">
+<label>Закрытие предыдущего обращения<input id="closeAt" placeholder="2026-12-15T10:30+03:00" aria-describedby="zone-help" spellcheck="false" maxlength="40"></label>
+<label>Следующее сообщение клиента<input id="returnedAt" placeholder="2026-12-15T10:45+03:00" aria-describedby="zone-help" spellcheck="false" maxlength="40"></label>
+<label>Первый ответ оператора<input id="firstAgentAt" placeholder="2026-12-15T10:46+03:00" aria-describedby="zone-help" spellcheck="false" maxlength="40"></label>
+<label>Клиент поздоровался?<select id="customerGreeted"></select></label>
+<label>Ответил другой оператор?<select id="differentAgent"></select></label>
+<label>Предыдущий оператор попрощался?<select id="previousAgentSaidGoodbye"></select></label>
+<label>Чат передали другому оператору?<select id="transferred"></select></label>
+<label>За что QA снял баллы?<select id="qa-fault">
+<option value="">Не выбрано или другой критерий</option>
+<option value="missing">Оператор не поздоровался</option>
+<option value="unnecessary">Оператор поздоровался</option>
+</select></label>
+</div>
+<div class="actions"><button class="primary" type="submit">Сверить с правилом</button><button type="reset">Очистить</button></div>
+</section>
+</form>
+<section class="panel" id="outcome" hidden tabindex="-1" aria-labelledby="outcome-title">
+<h2 id="outcome-title">2. Результат сверки</h2>
+<p id="decision" class="decision" role="status"></p>
+<dl id="timing" class="grid" hidden>
+<div><dt>От закрытия до сообщения клиента</dt><dd id="return-min"></dd></div>
+<div><dt>От закрытия до ответа оператора</dt><dd id="agent-min"></dd></div>
+</dl>
+<ul id="reasons"></ul>
+<div id="evidence" class="callout" hidden><strong id="source"></strong><p id="quote"></p><p class="hint" id="effective"></p></div>
+<p id="next"></p>
+<div id="export" hidden>
+<h3>3. Черновик для Excel</h3>
+<p class="hint">Порядок столбцов. Оператор, проект, ссылка на чат, строка, критерий, причина. В учебном черновике первые четыре поля не заполняются.</p>
+<textarea id="preview" rows="5" aria-label="Текст обоснования" readonly></textarea>
+<label class="check"><input id="reviewed" type="checkbox">Я сверила дату, факты и применимую редакцию</label>
+<button class="primary" id="copy" type="button" disabled>Скопировать строку для Excel</button>
+<p id="copy-status" class="hint" role="status"></p>
+<textarea id="clipboard-fallback" aria-label="Строка с разделителями для Excel" rows="3" readonly hidden></textarea>
+</div>
+</section>
+<noscript><p class="callout">Для проверки необходимо включить JavaScript.</p></noscript>
+</main>
+</body>
+</html>
