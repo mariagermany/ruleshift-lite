@@ -1,0 +1,1 @@
+case_id,manual_success,manual_attempts,ruleshift_success,ruleshift_attempts,successful_pairs,total_pairs,median_manual_minus_ruleshift_sec,manual_timeouts,ruleshift_timeouts,manual_duplicates,ruleshift_duplicates

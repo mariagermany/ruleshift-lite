@@ -1,0 +1,1 @@
+participant,case_id,variant,mode,mode_order,build,start_at,first_correct_at,time_sec,change_ok,effective_ok,action_ok,incorrect_drafts,duplicate_draft,local_run_count_before,local_run_count_after,confirmation_preserved,timeout,scorer_note

@@ -106,6 +106,15 @@ textarea{border-color:#bdcbc1;scroll-margin-top:16px}
 .passport-form .button-row{margin-top:12px}.passport-form textarea{resize:vertical}
 @media(max-width:620px){.passport-grid,.passport-preview{grid-template-columns:1fr}.passport-date{grid-template-columns:1fr}.passport summary{align-items:flex-start}}
 
+/* Optional learning aid; the usual workflow remains unchanged. */
+.guide{margin:0 0 14px;border:1px solid #cedbd4;border-radius:10px;background:#f2f7f3}
+.guide>summary{display:list-item;list-style-position:inside;min-height:44px;padding:11px 14px;cursor:pointer;font-weight:700;color:#245540}
+.guide>summary:focus-visible{outline:3px solid #075caf;outline-offset:1px}
+.guide-content{padding:0 14px 12px;overflow-wrap:anywhere}
+.guide-content p{margin:0 0 7px}
+.guide-content ol{padding-left:1.45rem;margin:0 0 8px}
+.guide-content li+li{margin-top:5px}
+
 /* A secondary, local-only walkthrough. It does not add steps to the shift handoff. */
 .case-panel{margin:8px 0 0;border:1px solid #cedbd4;background:#fff;border-radius:10px;min-width:0}
 .case-panel>summary{display:list-item;list-style-position:inside;min-height:46px;padding:12px;cursor:pointer;color:#245540;font-weight:700;line-height:1.4}
@@ -141,6 +150,18 @@ textarea{border-color:#bdcbc1;scroll-margin-top:16px}
     <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
     <section id="view-analysis" class="view">
       <div class="heading"><div><div class="eyebrow">RuleShift / Перед сменой</div><h1>Что сказать команде об изменении?</h1><p>Сверьте новый регламент со старыми инструкциями и подготовьте сообщение в чат смены.</p></div><span class="pill">Учебная песочница</span></div>
+      <details id="guided-demo" class="guide">
+        <summary>Демо за минуту. 60 → 30 минут на отмену</summary>
+        <div class="guide-content">
+          <p>У двух вымышленных клиентов после оплаты прошло 45 минут. Сможет ли каждый отменить заказ сам?</p>
+          <ol>
+            <li>В режиме редактора с заполненным учебным примером нажмите <strong>«Найти затронутые инструкции»</strong>. Сверьте сроки в «Было / Стало».</li>
+            <li>Откройте <strong>«Паспорт изменения»</strong> и нажмите <strong>«Подставить учебные условия»</strong>, если они ещё не сохранены.</li>
+            <li>В <strong>«Разобрать случай»</strong> нажмите <strong>«До перехода»</strong>, затем <strong>«После перехода»</strong>. Сравните ответ и цитату. Меняется время оплаты, а не 45 минут ожидания.</li>
+          </ol>
+          <p class="detail">Проверка сохраняется только в браузере. Данные отдельных случаев не сохраняются. Ничего не отправляется клиенту или команде.</p>
+        </div>
+      </details>
       <div class="steps"><div><b>1</b><span>Сравнить редакции</span></div><i></i><div><b>2</b><span>Проверить цитаты</span></div><i></i><div><b>3</b><span>Подготовить сообщение</span></div></div>
       <div class="panel form-panel"><div class="panel-title"><div><h2>Сравнение редакций</h2><p>В примере изменилось время отмены заказа. Обе редакции уже заполнены.</p></div><button class="btn text-btn editor-only" id="restore-example" type="button">Восстановить пример</button></div><div class="form-grid"><div class="field"><label for="old-policy">Старая редакция</label><textarea id="old-policy" spellcheck="false" rows="7"></textarea></div><div class="field"><label for="new-policy">Новая редакция</label><textarea id="new-policy" spellcheck="false" rows="7"></textarea></div></div><div class="form-foot"><div class="field"><label for="data-type">Источник данных</label><select id="data-type"><option value="demo">Учебные, вымышленные</option><option value="deidentified">Реальные, обезличенные</option></select></div><div class="form-actions"><span id="doc-count" class="inline-note"></span><button id="analyze" type="button" class="btn primary editor-only">Найти затронутые инструкции</button></div></div></div>
       <div id="results-empty" class="empty-results"><div class="empty-icon">⌁</div><h2>Результаты анализа появятся здесь</h2><p>Запустите проверку. Система не редактирует документы автоматически.</p></div>
@@ -270,8 +291,15 @@ function findingHTML(f){
 }
 
 function renderMetrics(){const run=latest();const old=run?run.findings.filter(f=>f.kind==='old_value').length:0,linked=run?run.findings.filter(f=>f.kind==='related').length:0,reviewed=run?run.findings.filter(f=>!['pending','confirmed'].includes(f.status)).length:0,coverage=run&&run.totalDocs?Math.round(run.scanned/run.totalDocs*100):0;el('metric-cards').innerHTML=kpi('Запуски анализа',store.runs.length,'Сохранённые runs')+kpi('Найдено старых значений',old,'Последний запуск')+kpi('Тематические совпадения',linked,'Последний запуск')+kpi('Проверено сотрудником',reviewed,'Последний запуск')+kpi('Охват проверки',run?coverage+'%':'—','Отсканированные / всего')+kpi('Учебные документы',store.documents.filter(d=>d.origin==='demo').length,'Без реальных клиентских данных');el('event-rows').innerHTML=store.events.slice(0,100).map(e=>`<tr><td>${esc(date(e.at))}</td><td>${esc(e.type)}</td><td>${esc(e.entityId)}</td></tr>`).join('')||'<tr><td colspan="3">Событий пока нет</td></tr>';}
+function sameLatestAnalysis(run,old,updated,origin,docs){
+ if(!run||run.method!==METHOD||run.oldPolicy!==old||run.newPolicy!==updated||run.origin!==origin)return false;
+ if(!Array.isArray(run.corpus)||run.corpus.length!==docs.length)return false;
+ return docs.every((doc,index)=>['id','title','body','origin'].every(key=>doc[key]===run.corpus[index]?.[key]));
+}
 function submitAnalysis(){const old=el('old-policy').value.trim(),updated=el('new-policy').value.trim();if(!old||!updated){notice('Заполните обе редакции правила. Пустой ввод не сохраняется.','error');return;}if(normalize(old)===normalize(updated)){notice('Редакции одинаковые. Укажите действительное изменение, чтобы провести проверку.','error');return;}if(!store.documents.length){notice('Сначала добавьте хотя бы одну инструкцию в базу.','error');return;}if(role!=='editor'){notice('Наблюдатель не может запускать анализ.','error');return;}
- const calc=analyzeDocuments(old,updated,store.documents);if(!calc.changes.length){notice('Изменился порядок или формат, но не сами строки. Анализ не сохранён.','warning');return;}const id=uid(),origin=el('data-type').value;const run={id,at:now(),method:METHOD,oldPolicy:old,newPolicy:updated,origin,corpus:store.documents.map(({id,title,body,origin})=>({id,title,body,origin})),scanned:store.documents.length,totalDocs:store.documents.length,changes:calc.changes,findings:calc.findings};const succeeded=saveAction(s=>{s.runs.unshift(run);},'analysis_completed',id);if(succeeded){notice(`Анализ сохранён: ${calc.findings.length} совпадений для проверки. Результаты останутся после перезагрузки.`);el('results').scrollIntoView({behavior:'smooth'});}}
+ const origin=el('data-type').value;
+ if(sameLatestAnalysis(latest(),old,updated,origin,store.documents)){notice('Эти редакции уже проверены на той же базе. Новый запуск не создан; прежние решения сохранены.');return;}
+ const calc=analyzeDocuments(old,updated,store.documents);if(!calc.changes.length){notice('Изменился порядок или формат, но не сами строки. Анализ не сохранён.','warning');return;}const id=uid();const run={id,at:now(),method:METHOD,oldPolicy:old,newPolicy:updated,origin,corpus:store.documents.map(({id,title,body,origin})=>({id,title,body,origin})),scanned:store.documents.length,totalDocs:store.documents.length,changes:calc.changes,findings:calc.findings};const succeeded=saveAction(s=>{s.runs.unshift(run);},'analysis_completed',id);if(succeeded){notice(`Анализ сохранён: ${calc.findings.length} совпадений для проверки. Результаты останутся после перезагрузки.`);el('results').scrollIntoView({behavior:'smooth'});}}
 function addDocument(){const title=el('doc-title').value.trim(),body=el('doc-body').value.trim();if(!title||!body){notice('Название и текст инструкции обязательны. Пустая запись не создана.','error');return;}if(!window.confirm('Добавить инструкцию и сохранить её в браузере?'))return;const id=uid();if(saveAction(s=>s.documents.push({id,title,body,origin:el('doc-origin').value,createdAt:now()}),'document_created',id)){el('doc-title').value='';el('doc-body').value='';notice('Инструкция сохранена. Для проверки устойчивости обновите страницу.');}}
 function review(id,status){if(!['outdated','related_reviewed','dismissed'].includes(status))return;if(saveAction(s=>{const f=s.runs[0]?.findings.find(f=>f.id===id);if(!f)throw Error('Не найдена запись для изменения.');f.status=status;f.reviewedAt=now();},'finding_reviewed',id)){notice('Решение записано в журнал событий.');}}
 function exportFile(content,filename,mime){const blob=new Blob([content],{type:mime});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);}
