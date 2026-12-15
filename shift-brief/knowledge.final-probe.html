@@ -1,0 +1,29 @@
+<script>
+(async()=>{
+ const q=s=>document.querySelector(s);const r={};
+ const assert=(k,v)=>{r[k]=Boolean(v);}; q('[data-view=documents]').click();
+ const file=q('#kb-file');assert('entry',file);
+ if(!file){document.body.dataset.qa=JSON.stringify(r);return;}
+ const snap=()=>JSON.parse(localStorage.getItem('ruleshift_shift_preview_v1'));
+ const row={title:'Учебный регламент отмены',text:'Самостоятельная отмена заказа доступна 30 минут после оплаты. <b>текст</b>',version:'2',sourceUrl:'https://example.invalid/wiki/pages/42'};
+ const oldCount=snap().documents.length;
+ const choose=async(pages,name='synthetic.json')=>{
+   const dt=new DataTransfer();dt.items.add(new File([JSON.stringify({format:'ruleshift-kb-v1',pages})],name,{type:'application/json'}));
+   q('#kb-status').textContent='pending';file.files=dt.files;file.dispatchEvent(new Event('change',{bubbles:true}));
+   for(let i=0;i<50&&q('#kb-status').textContent==='pending';i++){await new Promise(resolve=>setTimeout(resolve,25));}
+ };
+ await choose([row],'bad.txt');assert('extensionBlocked',q('#kb-preview').hidden&&snap().documents.length===oldCount);
+ await choose([{...row,sourceUrl:row.sourceUrl+'?token=synthetic'}]);assert('paramsBlocked',q('#kb-preview').hidden&&snap().documents.length===oldCount);
+ await choose([row,row]);assert('duplicateFileBlocked',q('#kb-preview').hidden&&snap().documents.length===oldCount);
+ await choose([row]);r.previewDebug=[q('#kb-preview').hidden,q('#kb-rows').textContent,q('#kb-status').textContent];assert('previewInert',!q('#kb-preview').hidden&&q('#kb-rows').textContent.includes('<b>')&&!q('#kb-rows b'));assert('previewReadOnly',snap().documents.length===oldCount);
+ q('#kb-cancel').click();assert('cancelReadOnly',q('#kb-preview').hidden&&snap().documents.length===oldCount);
+ await choose([row]);q('#kb-confirm').click();const imported=snap().documents.find(d=>d.sourceUrl===row.sourceUrl);
+ assert('confirmSaved',snap().documents.length===oldCount+1&&imported.sourceVersion==='2');
+ assert('provenanceInList',q('#documents-list').textContent.includes(row.sourceUrl));
+ await choose([row]);q('#kb-confirm').click();assert('idempotent',snap().documents.length===oldCount+1);
+ q('[data-view=analysis]').click();q('#old-policy').value='Самостоятельная отмена заказа доступна 30 минут после оплаты.';q('#new-policy').value='Самостоятельная отмена заказа доступна 20 минут после оплаты.';q('#analyze').click();
+ assert('provenanceInSnapshot',snap().runs[0].corpus.some(d=>d.sourceUrl===row.sourceUrl&&d.sourceVersion==='2'));
+ assert('sourceInFinding',[...document.querySelectorAll('.finding')].some(f=>f.textContent.includes(row.sourceUrl)));
+ document.body.dataset.qa=JSON.stringify(r);
+})().catch(e=>document.body.dataset.qa=e.stack);
+</script>
