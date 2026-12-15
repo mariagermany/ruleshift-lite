@@ -1,0 +1,16 @@
+<script>
+(async()=>{
+ const r={},q=s=>document.querySelector(s);
+ r.startInView=q('#analyze').getBoundingClientRect().bottom<=innerHeight;
+ q('#analyze').click();
+ r.focus=document.activeElement.id==='result-heading';
+ let a=q('[data-shift]');
+ r.early=Boolean(a.compareDocumentPosition(q('.passport'))&Node.DOCUMENT_POSITION_FOLLOWING);
+ r.explicitLimit=q('#view-about').textContent.includes('пока не подключён к Confluence');
+ a.click();r.block=q('#shift-copy').disabled&&q('#shift-draft').open;q('#shift-close').click();
+ q('[data-pass-demo]').click();q('[data-shift]').click();
+ const draft=q('#shift-text').value;r.enabled=!q('#shift-copy').disabled;r.memo=draft.includes('30 минут')&&draft.includes('60 минут')&&draft.includes('Источник');
+ let copied='';Object.defineProperty(navigator,'clipboard',{value:{writeText:async t=>{copied=t;}}});q('#shift-copy').click();await new Promise(resolve=>setTimeout(resolve,30));
+ r.copy=copied===draft&&q('#shift-status').textContent.includes('Скопировано');document.body.dataset.qa=JSON.stringify(r);
+})().catch(e=>document.body.dataset.qa=e.stack);
+</script>
