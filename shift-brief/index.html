@@ -153,7 +153,16 @@ textarea{border-color:#bdcbc1;scroll-margin-top:16px}
     <section id="view-analysis" class="view">
       <div class="heading"><div><div class="eyebrow">RuleShift / Перед сменой</div><h1>Что сказать команде об изменении?</h1><p>В учебном примере срок отмены меняется с 60 до 30 минут. Нажмите «Найти затронутые инструкции», затем проверьте, к каким заказам относится изменение. База знаний не изменится. Памятку вы отправляете сами.</p></div><span class="pill">Учебная песочница</span></div>
       <div id="shift-start" class="panel"><div class="form-foot"><div class="field"><label for="data-type">Источник данных</label><select id="data-type"><option value="demo">Учебные, вымышленные</option><option value="deidentified">Реальные, обезличенные</option></select></div><div class="form-actions"><span id="doc-count" class="inline-note"></span><button id="analyze" type="button" class="btn primary editor-only">Найти затронутые инструкции</button></div></div></div>
-      <details id="guided-demo" class="guide">
+      <section class="panel" id="unified-start" aria-label="Учебные сценарии RuleShift">
+<h2>Учебные сценарии RuleShift</h2>
+<p>Памятка для смены открывается после проверки регламента. Для локальной репетиции очереди загрузите вымышленный лимит или KYC. Апелляции проверяются отдельно, по своему учебному правилу.</p>
+<div class="button-row"><button type="button" class="btn secondary editor-only" data-queue-demo="L">Проверить учебный лимит</button><button type="button" class="btn secondary editor-only" data-queue-demo="K">Проверить учебный KYC</button><a class="btn secondary" href="appeals.html">Апелляции QA</a><a class="btn secondary" href="dz3/Index.html">Открыть отдельный экран ДЗ-3</a></div>
+<p id="queue-count" class="detail"></p></section>
+<dialog id="queue-dialog" class="panel draft-sheet" aria-labelledby="queue-title">
+<h2 id="queue-title">Черновик очереди ДЗ-3</h2><p>Локальная репетиция, в Google Sheets ничего не отправлено.</p>
+<p id="queue-preview" style="white-space:pre-line"></p><label><input id="queue-failure" type="checkbox" style="width:auto"> Симулировать ошибку сохранения</label>
+<div class="button-row"><button id="queue-save" type="button" class="btn primary">Сохранить только в этом браузере</button><button id="queue-close" type="button" class="btn secondary">Закрыть</button></div><p id="queue-status" role="status"></p></dialog>
+<details id="guided-demo" class="guide">
         <summary>Демо за минуту. 60 → 30 минут на отмену</summary>
         <div class="guide-content">
           <p>У двух вымышленных клиентов после оплаты прошло 45 минут. Сможет ли каждый отменить заказ сам?</p>
@@ -549,7 +558,7 @@ function renderShift(run){
    const evidence='<section class="evidence-step"><span class="step-label">2. Проверка инструкций</span><h4>Какие материалы нужно изменить?</h4>'+meter+(items.length?items.map(findingHTML).join(''):'<p class="detail">Подходящих цитат не найдено. Проверьте остальные инструкции вручную, если они важны для смены.</p>')+'</section>';
    const desc=!c.updated?'Строка удалена. Новый порядок не указан: поясните его команде вручную.':(passportMissing(c.passport).length?'Сначала уточните условия из паспорта. Пока доступен только черновик для уточнения. ':'В предупреждение попадут только помеченные вами устаревшие материалы: '+stale+'. '+(todo?'Непроверенных: '+todo+'. Их не включаем. ':''))+'База знаний не изменится. Отправка сообщения вручную.';
    const act='<footer class="draft-step"><span class="step-label">Памятка для смены</span><p class="detail" id="shift-gate-'+index+'">'+desc+'</p><button class="btn primary" type="button" data-shift="'+index+'" aria-haspopup="dialog" aria-describedby="shift-gate-'+index+'" '+(!c.updated?'disabled':'')+'>Подготовить сообщение для смены</button></footer>';
-   return '<article class="panel change-card" aria-labelledby="change-title-'+index+'">'+source+act+passportHTML(run,c,index)+caseHTML(run,c,index)+evidence+'</article>';
+   return '<article class="panel change-card" aria-labelledby="change-title-'+index+'">'+source+act+passportHTML(run,c,index)+caseHTML(run,c,index)+evidence+rehearsalButton(run,c,items,index)+'</article>';
  });
  root.innerHTML='<div class="shift-changes">'+cards.join('')+'</div>';
  const unmatched=run.findings.filter(f=>!run.changes.some(c=>matchesChange(f,c)));
@@ -584,6 +593,81 @@ async function copyDraft(){
  catch {input.focus();input.select();}
  status.textContent=copied?'Скопировано. Вставьте сообщение в чат смены сами.':'Текст выделен. Нажмите Ctrl+C или выберите «Скопировать».';
 }
+const rehearsalKey = 'ruleshift_unified_dz3_rehearsal_v1';
+const rehearsalFixtures = Object.freeze({
+ L:{title:'FAQ: лимиты вывода',before:'500 USD',after:'300 USD',old:'Лимит вывода составляет 500 USD за операцию.',updated:'Лимит вывода составляет 300 USD за операцию.'},
+ K:{title:'Скрипт поддержки: проверка KYC',before:'48 часов',after:'24 часа',old:'Проверка KYC занимает 48 часов после подачи документов.',updated:'Проверка KYC занимает 24 часа после подачи документов.'}
+});
+const rehearsalId = code => 'unified_demo_' + code;
+let rehearsalDraft = null;
+function eligibleRehearsal(run,c,items){
+ if(run?.origin!=='demo')return null;
+ for(const [code,f] of Object.entries(rehearsalFixtures)){
+   if(c.old!==f.old||c.updated!==f.updated)continue;
+   const snapshot=run.corpus?.find(d=>d.id===rehearsalId(code));
+   if(!snapshot||snapshot.origin!=='demo'||snapshot.body!==f.old||snapshot.title!==f.title)continue;
+   const finding=items.find(x=>x.docId===snapshot.id&&x.docTitle===f.title&&x.origin==='demo'&&x.kind==='old_value'&&x.status==='outdated');
+   if(finding)return {runId:run.id,findingId:finding.id,code};
+ }
+ return null;
+}
+function rehearsalButton(run,c,items,index){
+ const draft=eligibleRehearsal(run,c,items);
+ return draft?'<div class="panel"><h4>Очередь обновлений ДЗ-3</h4><p>Находка отмечена как устаревшая. Можно подготовить локальную запись.</p><button type="button" data-queue-index="'+index+'" class="btn secondary editor-only">Открыть черновик для очереди</button></div>':'';
+}
+function rehearsalRows(){
+ const rows=JSON.parse(localStorage.getItem(rehearsalKey)||'[]');
+ if(!Array.isArray(rows)||rows.some(r=>!r||typeof r.key!=='string'||!Object.hasOwn(rehearsalFixtures,r.code)))throw Error('Неверный формат локальной очереди.');
+ return rows;
+}
+function rehearsalCount(){
+ try{el('queue-count').textContent='Записей в этом браузере: '+rehearsalRows().length+'.';}
+ catch{el('queue-count').textContent='Не удалось прочитать локальную очередь.';}
+}
+function openRehearsal(index){
+ const run=latest(),c=run?.changes[index];if(!c||role!=='editor')return;
+ rehearsalDraft=eligibleRehearsal(run,c,run.findings.filter(x=>matchesChange(x,c)));
+ if(!rehearsalDraft)return;
+ const f=rehearsalFixtures[rehearsalDraft.code];
+ el('queue-preview').textContent=f.title+'\nБыло '+f.before+'\nСтало '+f.after;
+ el('queue-status').textContent='';el('queue-failure').checked=false;
+ rehearsalCount();el('queue-dialog').showModal();
+}
+function saveRehearsal(){
+ const run=latest(),d=rehearsalDraft;
+ const confirmed=role==='editor'&&run?.id===d?.runId&&run?.changes.some(c=>{
+   const current=eligibleRehearsal(run,c,run.findings.filter(x=>matchesChange(x,c)));
+   return current?.findingId===d?.findingId&&current?.code===d?.code;
+ });
+ const status=el('queue-status');
+ if(!confirmed){status.textContent='Сначала подтвердите находку в текущем запуске.';return;}
+ if(el('queue-failure').checked){status.textContent='Учебная ошибка. Запись не создана.';return;}
+ const key=d.runId+'|'+d.code;
+ try{
+   const rows=rehearsalRows();
+   if(rows.some(row=>row.key===key)){status.textContent='Запись уже есть. Дубль не добавлен.';return;}
+   localStorage.setItem(rehearsalKey,JSON.stringify([...rows,{key,code:d.code,findingId:d.findingId,at:now()}]));
+   rehearsalCount();status.textContent='Локальная запись создана. В Google Sheets ничего не отправлено.';
+ }catch{status.textContent='Локальная запись не подтверждена. Проверьте хранилище и повторите.';}
+}
+function loadRehearsal(code){
+ if(role!=='editor'||!Object.hasOwn(rehearsalFixtures,code))return;
+ const f=rehearsalFixtures[code],id=rehearsalId(code);
+ const existing=store.documents.find(d=>d.id===id);
+ if(existing&&(existing.title!==f.title||existing.body!==f.old||existing.origin!=='demo')){
+   notice('Сохранённый учебный документ не совпадает с исходным. Сценарий не загружен.','warning');return;
+ }
+ if(!existing&&!saveAction(s=>s.documents.push({id,title:f.title,body:f.old,origin:'demo',createdAt:now()}),'document_created',id))return;
+ el('old-policy').value=f.old;el('new-policy').value=f.updated;el('data-type').value='demo';
+ notice('Учебный пример загружен. Запустите проверку и отметьте найденную инструкцию как устаревшую.');
+ el('analyze').focus();
+}
+el('unified-start').addEventListener('click',e=>{const b=e.target.closest('[data-queue-demo]');if(b&&!b.disabled)loadRehearsal(b.dataset.queueDemo);});
+el('shift-overview').addEventListener('click',e=>{const b=e.target.closest('[data-queue-index]');if(b&&!b.disabled)openRehearsal(Number(b.dataset.queueIndex));});
+el('queue-save').addEventListener('click',saveRehearsal);
+el('queue-close').addEventListener('click',()=>el('queue-dialog').close());
+el('queue-dialog').addEventListener('close',()=>{rehearsalDraft=null;});
+
 function initialize(){
 initCaseUI(el('shift-overview'));
 el('shift-overview').addEventListener('submit',handlePassportSubmit);
@@ -593,7 +677,8 @@ el('shift-overview').addEventListener('click',e=>{
  if(!c||!canUseDemo(run,c)||(Object.values(c.passport||{}).some(Boolean)&&!canConfirmCaseProfile(run,c)))return;
  if(savePassport(index,{...PASSPORT_DEMO},true)){const node=el('passport-'+index);node.parentElement.open=true;node.focus({preventScroll:true});notice('Вымышленные условия сохранены. Теперь можно открыть памятку.');}
 });
-el('shift-overview').addEventListener('click' ,e=>{const b=e.target.closest('[data-shift]');if(b&&!b.disabled)openDraft(Number(b.dataset.shift));});el('shift-copy').addEventListener('click',copyDraft);el('shift-close').addEventListener('click',()=>closeDraft(true));el('shift-draft').addEventListener('cancel',event=>{event.preventDefault();closeDraft(true);});el('old-policy').value=EXAMPLE_OLD;el('new-policy').value=EXAMPLE_NEW;document.querySelectorAll('.nav-btn').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));el('role').addEventListener('change',e=>{role=e.target.value;renderAll();notice(role==='viewer'?'Режим наблюдателя: редактирование отключено в интерфейсе. Это не серверная авторизация.':'Режим редактора: можно сохранять данные.','warning');});el('analyze').addEventListener('click',submitAnalysis);el('restore-example').addEventListener('click',()=>{if(role!=='editor')return;el('old-policy').value=EXAMPLE_OLD;el('new-policy').value=EXAMPLE_NEW;notice('Учебный пример подставлен в форму; пока ничего не сохранено.');});el('add-document').addEventListener('click',addDocument);el('documents-list').addEventListener('click',e=>{const b=e.target.closest('[data-delete]');if(!b||role!=='editor')return;const id=b.dataset.delete;if(!confirm('Удалить документ из базы? Сохранённые отчёты останутся неизменными.'))return;if(saveAction(s=>{s.documents=s.documents.filter(d=>d.id!==id);},'document_deleted',id))notice('Документ удалён из текущей базы.');});el('shift-overview').addEventListener('click',e=>{const b=e.target.closest('[data-review]');if(!b||role!=='editor'||b.disabled)return;const {review:id,status}=b.dataset;review(id,status);const buttons=el('shift-overview').querySelectorAll('[data-review]');Array.from(buttons).find(x=>x.dataset.review===id&&x.dataset.status===status)?.focus({preventScroll:true});});el('download-report').addEventListener('click',exportCSV);el('verify-metrics').addEventListener('click',verify);el('export-json').addEventListener('click',()=>{exportFile(JSON.stringify(store,null,2),'ruleshift-data.json','application/json');notice('JSON с исходными записями выгружен.');});el('simulate-failure').addEventListener('change',e=>{failMode=e.target.checked;notice(failMode?'Включена имитация сбоя: новые записи будут отклоняться.':'Имитация сбоя выключена.','warning');});el('reset-data').addEventListener('click',()=>{if(role!=='editor'||!confirm('Удалить все созданные записи и вернуться к исходным учебным данным?'))return;try{persist(seed());renderAll();notice('Учебная база восстановлена.');}catch(e){notice(e.message,'error');}});el('restore-docs').addEventListener('click',()=>{if(role!=='editor'||!confirm('Вернуть пять демонстрационных инструкций? Остальные документы сохранятся.'))return;if(saveAction(s=>{for(const d of seed().documents){if(!s.documents.some(x=>x.id===d.id))s.documents.push(d)}},'demo_docs_restored','seed'))notice('Стартовый набор восстановлен.');});el('import-trigger').addEventListener('click',()=>el('import-json').click());el('import-json').addEventListener('change',e=>{const file=e.target.files?.[0];if(file)importJSON(file);e.target.value='';});renderAll();setView('analysis');}
+
+el('shift-overview').addEventListener('click' ,e=>{const b=e.target.closest('[data-shift]');if(b&&!b.disabled)openDraft(Number(b.dataset.shift));});el('shift-copy').addEventListener('click',copyDraft);el('shift-close').addEventListener('click',()=>closeDraft(true));el('shift-draft').addEventListener('cancel',event=>{event.preventDefault();closeDraft(true);});el('old-policy').value=EXAMPLE_OLD;el('new-policy').value=EXAMPLE_NEW;document.querySelectorAll('.nav-btn').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));el('role').addEventListener('change',e=>{role=e.target.value;renderAll();notice(role==='viewer'?'Режим наблюдателя: редактирование отключено в интерфейсе. Это не серверная авторизация.':'Режим редактора: можно сохранять данные.','warning');});el('analyze').addEventListener('click',submitAnalysis);el('restore-example').addEventListener('click',()=>{if(role!=='editor')return;el('old-policy').value=EXAMPLE_OLD;el('new-policy').value=EXAMPLE_NEW;notice('Учебный пример подставлен в форму; пока ничего не сохранено.');});el('add-document').addEventListener('click',addDocument);el('documents-list').addEventListener('click',e=>{const b=e.target.closest('[data-delete]');if(!b||role!=='editor')return;const id=b.dataset.delete;if(!confirm('Удалить документ из базы? Сохранённые отчёты останутся неизменными.'))return;if(saveAction(s=>{s.documents=s.documents.filter(d=>d.id!==id);},'document_deleted',id))notice('Документ удалён из текущей базы.');});el('shift-overview').addEventListener('click',e=>{const b=e.target.closest('[data-review]');if(!b||role!=='editor'||b.disabled)return;const {review:id,status}=b.dataset;review(id,status);const buttons=el('shift-overview').querySelectorAll('[data-review]');Array.from(buttons).find(x=>x.dataset.review===id&&x.dataset.status===status)?.focus({preventScroll:true});});el('download-report').addEventListener('click',exportCSV);el('verify-metrics').addEventListener('click',verify);el('export-json').addEventListener('click',()=>{exportFile(JSON.stringify(store,null,2),'ruleshift-data.json','application/json');notice('JSON с исходными записями выгружен.');});el('simulate-failure').addEventListener('change',e=>{failMode=e.target.checked;notice(failMode?'Включена имитация сбоя: новые записи будут отклоняться.':'Имитация сбоя выключена.','warning');});el('reset-data').addEventListener('click',()=>{if(role!=='editor'||!confirm('Удалить все созданные записи и вернуться к исходным учебным данным?'))return;try{persist(seed());renderAll();notice('Учебная база восстановлена.');}catch(e){notice(e.message,'error');}});el('restore-docs').addEventListener('click',()=>{if(role!=='editor'||!confirm('Вернуть пять демонстрационных инструкций? Остальные документы сохранятся.'))return;if(saveAction(s=>{for(const d of seed().documents){if(!s.documents.some(x=>x.id===d.id))s.documents.push(d)}},'demo_docs_restored','seed'))notice('Стартовый набор восстановлен.');});el('import-trigger').addEventListener('click',()=>el('import-json').click());el('import-json').addEventListener('change',e=>{const file=e.target.files?.[0];if(file)importJSON(file);e.target.value='';});renderAll();setView('analysis');rehearsalCount();}
 initialize();
 })();
 
